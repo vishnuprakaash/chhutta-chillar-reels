@@ -1,0 +1,198 @@
+"""Pick today's live issue and write Bablu's script in the channel bible's voice."""
+import json, datetime
+from urllib.parse import quote
+from typing import List, Literal
+from pydantic import BaseModel, Field
+from google.genai import types
+from .config import TEXT_MODEL, PROMPTS, DATA, SIGN_OFF_HI, SIGN_OFF_EN, NARRATOR
+from .gemini import client, retry
+from . import topics as T
+from .config import ROOT
+
+Speaker = Literal["Bablu", "Dadi", "Papa", "Mummy", "Rinku", "Chhedi", "Pinky"]
+Motion = Literal["push_in", "pull_out", "pan_left", "pan_right", "still"]
+Location = Literal["shop", "kitchen", "tea_shop", "road", "living_room", "phone_chat", "video_call", "wedding_hall"]
+Expression = Literal["neutral", "deadpan", "smile", "shocked", "annoyed", "sad", "excited"]
+
+class OnScreen(BaseModel):
+    name: Speaker
+    expression: Expression
+
+class Scene(BaseModel):
+    speaker: Speaker = Field(description="Who speaks this line. Mostly Bablu; cast only for short quoted one-liners.")
+    line_hi: str = Field(description="The spoken line in everyday spoken Hindi, in Devanagari script, natural English words allowed (write them in Devanagari or Latin as people type them). May contain <short pause> before a punchline. No stage directions.")
+    line_en: str = Field(description="Plain English meaning of the line.")
+    location: Location = Field(description="Where the shot happens. shop = Bablu's kirana counter (his home base). phone_chat = a family WhatsApp-style chat on a phone (use for forwards, scam messages); video_call = a call with someone abroad.")
+    characters: List[OnScreen] = Field(description="0 to 3 cast members visible in the shot, each with an expression. Bablu is usually deadpan. Use 0 for phone_chat.")
+    on_screen_text: str = Field(description="Optional big sticker text for a price, number or short absurd phrase (max 4 words, Hindi or English, e.g. '₹350'). Empty string if none.")
+    motion: Motion = Field(description="Camera move: push_in for punchlines and the turn, pan for reveals, pull_out for absurd wide reveals.")
+
+class Reel(BaseModel):
+    topic: str
+    pillar: Literal["Mehngai and pocket", "Phone and fraud", "Jobs and exams", "System and roads", "Show-off and shaadi", "Other live issue"]
+    why_today: str = Field(description="One sentence on the news hook and why it is live today.")
+    factual_claims: List[str] = Field(description="Every factual claim the script relies on, each with the source it came from.")
+    risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
+    scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
+    caption_hi: str = Field(description="One-line Hindi hook for the Instagram caption, in Devanagari.")
+    caption_en: str = Field(description="English gloss of the hook.")
+    hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
+
+def _history():
+    return T.load()
+
+def _rules():
+    p = ROOT / "RULES.md"
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
+FEEDS = [
+    "https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/headlines/section/topic/NATION?hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=" + quote("महंगाई OR ठगी OR घोटाला OR पेपर लीक OR नौकरी OR ट्रैफिक OR UPI when:2d") + "&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=India+(price+OR+scam+OR+fraud+OR+traffic+OR+jobs+OR+exam)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+]
+
+def research(today: str) -> tuple[str, list]:
+    """Free: headlines from Google News RSS (no key, no cost)."""
+    import requests, xml.etree.ElementTree as ET
+    items, seen = [], set()
+    for url in FEEDS:
+        try:
+            r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (reel-bot)"})
+            for it in ET.fromstring(r.content).iter("item"):
+                title = (it.findtext("title") or "").strip()
+                if not title or title in seen:
+                    continue
+                seen.add(title)
+                src = it.find("source")
+                items.append({"title": title, "url": it.findtext("link") or "",
+                              "source": src.text if src is not None else "", "date": it.findtext("pubDate") or ""})
+        except Exception as e:
+            print("feed failed:", url[:60], e)
+    items = items[:80]
+    notes = "\n".join(f"- {i['title']} ({i['source']}, {i['date'][:16]})" for i in items)
+    if not notes:
+        notes = "(No headlines could be fetched today. Write an evergreen reel from one of the pillars, with no claims about specific recent events.)"
+    return notes, [{"title": i["title"], "url": i["url"]} for i in items]
+
+class TopicScore(BaseModel):
+    topic: str = Field(description="The issue in one line, tied to a specific headline.")
+    headline: str = Field(description="The headline it comes from, copied exactly.")
+    pillar: str
+    relatability: int = Field(description="1-10: how directly it touches daily life of Hindi-speaking Indians aged 18-40.")
+    shareability: int = Field(description="1-10: would people tag friends, send it to the family group, or argue in comments?")
+    comedy_potential: int = Field(description="1-10: how much absurdity Bablu's deadpan can find in it.")
+    strong_ending: int = Field(description="1-10: strength of the ending it allows: a quiet harsh truth or turn that lands and makes people rewatch or share.")
+    freshness: int = Field(description="1-10: talked about today, not already done to death, and not a repeat of a recent reel.")
+    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, named private people, court-pending cases or party fights.")
+    hook_idea: str = Field(description="A possible opening line in Hindi (Devanagari) that would stop the scroll.")
+    reason: str = Field(description="One sentence on why it would or wouldn't travel.")
+
+class TopicRanking(BaseModel):
+    candidates: List[TopicScore] = Field(description="The 6 most promising issues from the headlines, scored honestly.")
+
+WEIGHTS = {"relatability": 0.25, "shareability": 0.25, "comedy_potential": 0.2, "strong_ending": 0.1, "freshness": 0.2}
+
+def viral_score(c: dict) -> float:
+    base = sum(c[k] * w for k, w in WEIGHTS.items())
+    return round(base if c["safety"] >= 6 else base * 0.3, 2)   # unsafe topics sink to the bottom
+
+def rank_topics(today: str, research_notes: str) -> list:
+    bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
+    hist = _history()
+    used = [f"{h['date']}: {h['topic']}" for h in hist[-120:]]
+    prompt = f"""{bible}
+
+{_rules()}
+
+---
+TODAY: {today}
+TODAY'S HEADLINES:
+{research_notes}
+
+USED TOPICS (every reel made so far). Any candidate that repeats or closely resembles one of these, including the same story
+from a new angle, gets freshness 1 or 2:
+{chr(10).join(used) or 'none yet'}
+
+TASK: You are the channel's editor deciding what goes viral on Hindi Instagram today.
+Pick the 6 most promising issues from the headlines for a Chhutta Chillar reel and score each one honestly (do not inflate scores).
+Viral reels here are ones people forward to the family WhatsApp group, tag a friend on, or argue about in comments.\nWhere two topics are close, prefer the one that leaves natural room for an everyday product or service tie-in later (never name a brand)."""
+    r = retry(lambda: client().models.generate_content(
+        model=TEXT_MODEL, contents=prompt,
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
+        what="topic ranking")
+    rk = r.parsed if isinstance(r.parsed, TopicRanking) else TopicRanking.model_validate_json(r.text)
+    cands = [c.model_dump() for c in rk.candidates]
+    for c in cands:
+        sim, past = T.closest_past(c["topic"] + " " + c["headline"], hist)
+        if past and sim >= 0.5:          # backstop in code: near-repeats can never win
+            c["freshness"] = min(c["freshness"], 2)
+            c["reason"] = f"Too close to {past['date']}: {past['topic']}. " + c["reason"]
+        c["viral_score"] = viral_score(c)
+    cands.sort(key=lambda c: c["viral_score"], reverse=True)
+    for c in cands:
+        print(f"   {c['viral_score']:>5}  {c['topic']}")
+    return cands
+
+def write_script(today: str, research_notes: str, chosen: dict | None = None) -> Reel:
+    bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
+    recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-120:]]
+    if chosen:
+        chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
+                        f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
+                        f"A possible hook to improve on: {chosen['hook_idea']}")
+    else:
+        chosen_block = "TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it."
+    prompt = f"""{bible}
+
+{_rules()}
+
+---
+TODAY: {today}
+
+TODAY'S HEADLINES (from Google News; headlines only, so do not invent details beyond them):
+{research_notes}
+
+USED TOPICS (do not repeat or closely resemble any of these; avoid the same pillar two days running; keep political balance over the month):
+{chr(10).join(recent) or 'none yet'}
+
+{chosen_block}
+HOW TO WRITE IT (most important): first write the whole thing in your head as ONE continuous story that Bablu tells a regular customer across his counter,
+with a clear flow of meaning from start to end: hook, what happened, how it got more absurd, then the quiet harsh turn.
+Every sentence must follow from the one before it, using natural spoken connectors (फिर, तो, इसी बीच, और सुनिए, खैर...).
+No standalone one-liners, no jumping between unrelated jokes, no list of observations stitched together.
+Then cut that story into scenes at natural pauses. Consecutive Bablu lines are recorded as ONE continuous take, so together they must read as
+one flowing paragraph. Cast members speak only when Bablu has just set them up (for example "तो पापा बोले..." followed by Papa's line),
+and Bablu's next line picks up right after their quote. Keep cast lines to one short sentence, and use at most two cast members.
+THE HOOK: scene 1 is the hook, the first 3 seconds that decide whether people keep watching. Open mid-thought with a surprising,
+specific, slightly absurd statement or question about today's topic (a number, a contradiction, a confession by Bablu), never a greeting,
+never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
+directly from it, so the flow is never broken. Keep the hook under 12 words.
+Total spoken length 45 to 65 seconds (about 110 to 160 Hindi words), before the sign-off.
+Write the way people in North Indian towns actually talk, not newspaper Hindi or shuddh Hindi.
+Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
+Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_HI}") is added automatically after your scenes."""
+    r = retry(lambda: client().models.generate_content(
+        model=TEXT_MODEL, contents=prompt,
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Reel, temperature=0.9)),
+        what="script")
+    reel = r.parsed if isinstance(r.parsed, Reel) else Reel.model_validate_json(r.text)
+    return reel
+
+def make_script(today: str) -> dict:
+    notes, _ = research(today)
+    ranking = []
+    try:
+        ranking = rank_topics(today, notes)
+    except Exception as e:
+        print("topic ranking failed, the writer will pick:", str(e)[:200])
+    chosen = ranking[0] if ranking else None
+    reel = write_script(today, notes, chosen).model_dump()
+    reel["topic_ranking"] = ranking
+    reel["scenes"].append({
+        "speaker": NARRATOR, "line_hi": SIGN_OFF_HI, "line_en": SIGN_OFF_EN,
+        "location": "shop", "characters": [{"name": NARRATOR, "expression": "smile"}],
+        "on_screen_text": "", "motion": "push_in"})
+    reel["research_notes"] = notes
+    reel["date"] = today
+    return reel

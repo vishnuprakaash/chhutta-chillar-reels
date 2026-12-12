@@ -1,0 +1,42 @@
+"""Send each reel (video + caption) to Vishnu's private Telegram bot chat. Free Telegram Bot API."""
+import os, requests
+
+API = "https://api.telegram.org/bot{key}/{method}"
+
+def _call(method, **kw):
+    r = requests.post(API.format(key=os.environ["TG_BOT_KEY"], method=method), timeout=300, **kw)
+    j = r.json()
+    if not j.get("ok"):
+        raise RuntimeError(f"Telegram {method} failed: {j.get('description')}")
+    return j["result"]
+
+def chat_id():
+    """Where reels go: the TG_CHAT_ID secret (Vishnu's personal Telegram user id).
+    Never looked up through getUpdates, because the same account runs several bots."""
+    cid = os.getenv("TG_CHAT_ID", "").strip()
+    if not cid:
+        raise RuntimeError("TG_CHAT_ID is not set. Add your personal Telegram user id as the TG_CHAT_ID secret, "
+                           "and press Start once in the bot's chat so it is allowed to message you.")
+    return cid
+
+def send_reel(video_path, caption):
+    cap = caption if len(caption) <= 1024 else caption[:1020] + "..."
+    with open(video_path, "rb") as f:
+        msg = _call("sendVideo", data={"chat_id": chat_id(), "caption": cap, "supports_streaming": "true",
+                                       "width": 1080, "height": 1920}, files={"video": ("reel.mp4", f, "video/mp4")})
+    return msg.get("message_id")
+
+if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD resends that reel)
+    tag = os.getenv("REEL_TAG", "").strip()
+    if tag:
+        import subprocess, tempfile
+        from .post import prepare_for_instagram
+        d = tempfile.mkdtemp()
+        subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4",
+                        "--pattern", "caption.txt", "--pattern", "script.json"], check=True)
+        prepare_for_instagram(d)
+        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", open(f"{d}/caption.txt", encoding="utf-8").read()))
+    else:
+        cid = chat_id()
+        _call("sendMessage", data={"chat_id": cid, "text": "Chhutta Chillar bot connected. Daily reels will arrive here at 7 PM."})
+        print("Test message sent to", cid)
