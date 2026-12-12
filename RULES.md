@@ -17,7 +17,7 @@ These rules are permanent. The script writer and the topic scorer read this file
 10. All guardrails in `prompts/channel_bible.md` apply (no communal angles, no named private people, no jokes about victims, no party names).
 
 ## Video
-11. **Watermark** "@chhutta.chillar" in the top-right corner of every reel.
+11. **Watermark** "@chuttachillar" (exact spelling) in the top-right corner of every reel.
 12. **No "AI-generated" label on the video.** Only Instagram's own AI flag (`is_ai_generated`) is set on the post.
 
 ## Delivery

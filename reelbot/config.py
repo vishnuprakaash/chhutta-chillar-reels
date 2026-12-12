@@ -31,4 +31,4 @@ VOICES = {
 TZ = "Asia/Kolkata"
 
 # Handle shown on every reel (top right). Set to "" to turn off.
-WATERMARK = os.getenv("WATERMARK", "@chhutta.chillar")
+WATERMARK = os.getenv("WATERMARK", "@chuttachillar")
