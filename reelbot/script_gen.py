@@ -27,6 +27,16 @@ class Scene(BaseModel):
     on_screen_text: str = Field(description="Optional big sticker text for a price, number or short absurd phrase (max 4 words, Hindi or English, e.g. '₹350'). Empty string if none.")
     motion: Motion = Field(description="Camera move: push_in for punchlines and the turn, pan for reveals, pull_out for absurd wide reveals.")
 
+Prop = Literal["phone", "cash", "coins", "form", "toffee", "gift", "none"]
+
+class Cover(BaseModel):
+    headline: str = Field(description="Short shocking headline in Devanagari, 2 to 5 words, curiosity gap, true to the reel (e.g. 'सर्वर ने हाथ जोड़े!').")
+    sticker: str = Field(description="Big sticker: a number or amount works best, max 10 characters (e.g. '₹50,000', '30 लाख', '3 दिन').")
+    punch_line: str = Field(description="One short punch line in Devanagari, 3 to 7 words, shown at the bottom of the cover.")
+    character: Speaker = Field(description="Whose face is on the cover. Usually Bablu.")
+    face: Expression = Field(description="The face: shocked or annoyed or excited usually works best.")
+    prop: Prop = Field(description="One prop held next to the character that fits the story.")
+
 class Reel(BaseModel):
     topic: str
     pillar: Literal["Mehngai and pocket", "Phone and fraud", "Jobs and exams", "System and roads", "Show-off and shaadi", "Other live issue"]
@@ -36,7 +46,11 @@ class Reel(BaseModel):
     scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
     caption_hi: str = Field(description="One-line Hindi hook for the Instagram caption, in Devanagari.")
     caption_en: str = Field(description="English gloss of the hook.")
-    cover_text_hi: str = Field(description="Click-bait title for the Instagram cover image, in Devanagari: 3 to 7 words that open a curiosity gap (a shocking number, a contradiction, a 'you won't believe' twist) true to the reel. No real person's name, no false claim, no follow/like ask.")
+    emotion: Literal["humour", "surprise", "nostalgia", "happiness", "inspiration"] = Field(description="The ONE clear emotion this reel triggers.")
+    takeaway: str = Field(description="The one practical takeaway woven into the story (a money-saving tip, important info, something worth knowing), in English, as it appears in the script.")
+    curiosity_fact: str = Field(description="The one 'most people don't know this' fact or real reason behind something used in the story, in English, with its source headline. Must be true and from the headlines or common knowledge.")
+    conversation_line: str = Field(description="The rhetorical conversation-starter line, copied from the LAST scene (just before the sign-off), in Devanagari.")
+    cover: Cover = Field(description="The click-bait cover image for the Instagram grid.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
 
 def _history():
@@ -81,6 +95,10 @@ class TopicScore(BaseModel):
     headline: str = Field(description="The headline it comes from, copied exactly.")
     pillar: str
     relatability: int = Field(description="1-10: how directly it touches daily life of Hindi-speaking Indians aged 18-40.")
+    emotion: int = Field(description="1-10: how strongly it can trigger one clear emotion (humour, surprise, nostalgia, happiness or inspiration).")
+    usefulness: int = Field(description="1-10: how naturally one practical takeaway (money-saving tip, important info) fits into the story.")
+    conversation: int = Field(description="1-10: how likely viewers are to answer a rhetorical question about it in the comments ('आपके साथ भी हुआ है ना?').")
+    curiosity: int = Field(description="1-10: is there a 'most people don't know this' fact or real reason behind it to reveal?")
     shareability: int = Field(description="1-10: would people tag friends, send it to the family group, or argue in comments?")
     comedy_potential: int = Field(description="1-10: how much absurdity Bablu's deadpan can find in it.")
     strong_ending: int = Field(description="1-10: strength of the ending it allows: a quiet harsh truth or turn that lands and makes people rewatch or share.")
@@ -92,7 +110,8 @@ class TopicScore(BaseModel):
 class TopicRanking(BaseModel):
     candidates: List[TopicScore] = Field(description="The 6 most promising issues from the headlines, scored honestly.")
 
-WEIGHTS = {"relatability": 0.25, "shareability": 0.25, "comedy_potential": 0.2, "strong_ending": 0.1, "freshness": 0.2}
+WEIGHTS = {"relatability": 0.14, "shareability": 0.14, "comedy_potential": 0.14, "emotion": 0.08, "strong_ending": 0.08,
+           "usefulness": 0.1, "conversation": 0.1, "curiosity": 0.08, "freshness": 0.14}
 
 def viral_score(c: dict) -> float:
     base = sum(c[k] * w for k, w in WEIGHTS.items())
@@ -169,6 +188,14 @@ THE HOOK: scene 1 is the hook, the first 3 seconds that decide whether people ke
 specific, slightly absurd statement or question about today's topic (a number, a contradiction, a confession by Bablu), never a greeting,
 never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
 directly from it, so the flow is never broken. Keep the hook under 12 words.
+SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuous story, hook and sign-off stay exactly as above):
+- Emotion: the reel triggers ONE clear emotion (humour, surprise, nostalgia, happiness or inspiration). Put it in `emotion`.
+- Usefulness: weave ONE practical takeaway into the story itself (a money-saving tip, important info, something worth knowing), said in Bablu's voice, not as a lecture. Put it in `takeaway`.
+- Curiosity: include ONE "most people don't know this" fact or the real reason behind something, true and from the headlines or common knowledge. Put it in `curiosity_fact`.
+- Conversation starter: the LAST scene ends on a rhetorical line that invites people to answer, like "आपके साथ भी हुआ है ना?" or "आप किसकी तरफ हो?". Never "comment karo", "like", "share" or "follow". Copy it into `conversation_line`. The sign-off is added after it automatically.
+- Simplicity: plain language, one clear message, short and engaging.
+COVER: also fill `cover`, the click-bait cover for the Instagram grid: a short shocking headline, a big sticker (a number or amount works best),
+a punch line, whose face and which expression, and one prop. True to the reel, no real person's name, no false claim, no follow/like ask.
 Total spoken length 45 to 65 seconds (about 110 to 160 Hindi words), before the sign-off.
 Write the way people in North Indian towns actually talk, not newspaper Hindi or shuddh Hindi.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.

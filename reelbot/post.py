@@ -26,18 +26,6 @@ def prepare_for_instagram(d):
     os.replace(f"{d}/wm.mp4", f"{d}/reel.mp4")
     print("Prepared for Instagram" + (" (watermark added)" if WATERMARK and not done else ""))
 
-def with_cover_frame(d):
-    """Instagram only takes a cover by public URL, which a private repo can't give. So the cover image becomes
-    the first 2 frames (0.07 s) of the Instagram copy, and the post sets thumb_offset=0 to use it as the cover."""
-    if not os.path.exists(f"{d}/cover.jpg"):
-        return None
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", "30", "-t", "0.0667", "-i", f"{d}/cover.jpg",
-                    "-i", f"{d}/reel.mp4", "-filter_complex",
-                    "[0:v]scale=1080:1920,setsar=1,fps=30,format=yuv420p[c];[1:v]setsar=1,fps=30,format=yuv420p[v];"
-                    "[c][v]concat=n=2:v=1:a=0[outv];[1:a]adelay=67:all=1[outa]",
-                    "-map", "[outv]", "-map", "[outa]", *IG_ENC, f"{d}/ig.mp4"], check=True)
-    return f"{d}/ig.mp4"
-
 def main():
     now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
     if os.getenv("GITHUB_EVENT_NAME") == "issues" and (now.hour, now.minute) < (7, 30):
@@ -50,6 +38,10 @@ def main():
         return
     for iss in sorted(issues, key=lambda x: x["number"]):
         tag = iss["title"].split()[-1]          # "Reel for 2026-12-12" -> 2026-12-12
+        if any(e["date"] == tag and e.get("posted") for e in topics.load()):
+            print(f"{tag} is already marked posted (posted by hand?); closing without posting.")
+            gh("issue", "close", str(iss["number"]), "--comment", "Already marked posted, so it was not auto-posted.")
+            continue
         d = tempfile.mkdtemp()
         gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
            "--pattern", "script.json")
@@ -59,8 +51,8 @@ def main():
         print(f"Posting {tag}...")
         notes, ig_error = [], None
         try:
-            ig = with_cover_frame(d)
-            media_id, link = post_reel(ig or f"{d}/reel.mp4", caption, thumb_offset=0 if ig else None)
+            thumb = json.load(open(f"{d}/script.json", encoding="utf-8")).get("thumb_offset_ms")   # the cover frame at the end
+            media_id, link = post_reel(f"{d}/reel.mp4", caption, thumb_offset=thumb)
             notes.append(f"Posted to Instagram: {link}")
             topics.mark_posted(tag, link)
             print("Instagram:", link)

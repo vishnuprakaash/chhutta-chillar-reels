@@ -10,8 +10,16 @@ These rules are permanent. The script writer and the topic scorer read this file
 5. Tone: light on the surface, sharp underneath, social satire in the spirit of Jaspal Bhatti's Flop Show (straight face, absurd systems, the common man's helplessness), but about today: UPI, reels, coaching, EMIs, delivery apps. A pinch of nationalism only where it fits naturally (see the channel bible).
 6. **Original characters only.** Never a real person's likeness, voice imitation or film clips; never copy dialogues, scenes or characters from any film or show.
 
+## Shareability checklist (on top of the satire base, never replacing it)
+The satire tone, the continuous story, the hook opening and the sign-off stay exactly as above. Every reel also has:
+- **Emotion:** one clear emotion (humour, surprise, nostalgia, happiness or inspiration).
+- **Usefulness:** one practical takeaway woven into the story (a money-saving tip, important info, something worth knowing), in Bablu's voice, never a lecture.
+- **Curiosity:** one "most people don't know this" fact or the real reason behind something, true and sourced.
+- **Conversation starter:** the last line before the sign-off is a rhetorical question like "आपके साथ भी हुआ है ना?" or "आप किसकी तरफ हो?". Implicit only, never "comment, like or follow".
+- **Simplicity:** plain language, one clear message, attractive visuals, short and engaging.
+
 ## Topics
-7. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential (relatable, shareable, funny, strong ending, fresh, safe). The top safe topic becomes the reel.
+7. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential: relatable, shareable, humour, emotion, strong ending, usefulness, conversation potential, curiosity, fresh and safe. The top safe topic becomes the reel.
 8. **No repeats.** A topic that repeats or closely resembles anything in [TOPICS.md](TOPICS.md) scores as stale and is not chosen. The same story told from a new angle counts as a repeat.
 9. Prefer topics that leave natural room for a future brand tie-in (an everyday product, app or service that could plausibly sit on Bablu's shelf or in the story), but never name, praise or mock a real brand in the script now.
 10. All guardrails in `prompts/channel_bible.md` apply (no communal angles, no named private people, no jokes about victims, no party names).
@@ -19,13 +27,14 @@ These rules are permanent. The script writer and the topic scorer read this file
 ## Video
 11. **Watermark** "@chuttachillar" (exact spelling) in the top-right corner of every reel.
 12. **No "AI-generated" label on the video.** Only Instagram's own AI flag (`is_ai_generated`) is set on the post.
-12a. **Click-bait cover image with every reel.** The make step also draws a cover (the reel's set, Bablu looking shocked, a big Devanagari title of 3 to 7 words that opens a curiosity gap, and the @chuttachillar watermark). It must stay true to the reel: no false claims, no real person's name or likeness. It is used as the Instagram cover (first frames plus `thumb_offset=0`) and sent to Telegram with the video and caption.
+12a. **Click-bait cover for every reel.** The script writer also returns the cover: a short shocking headline, a big sticker (a number or amount works best), a punch line, whose face (and expression) and one prop. The cover is drawn in code in the same style as the reel's characters (free, no image APIs), with the main text and the face inside Instagram's 3:4 grid crop, plus the @chuttachillar watermark. It is added as the last 0.2 s of the reel and the post sets `thumb_offset` to that frame, so it becomes the Instagram cover with nothing to edit in the app. The cover image is also sent to Telegram with the reel. It must stay true to the reel: no false claims, no real person's name or likeness.
 
 ## Delivery
-13. Every reel posts to Instagram (@chhutta.chillar) at 7:30 AM IST (made at 3:30 AM IST), and the same cover image, video and caption are sent to Vishnu's private chat with the Telegram bot (chat set by the `TG_CHAT_ID` secret; never found through getUpdates).
+13. Every reel is made at 3:13 AM IST and posts to Instagram (@chhutta.chillar) at 7:30 AM IST, and the same cover image, video and caption are sent to Vishnu's private chat with the Telegram bot (chat set by the `TG_CHAT_ID` secret, Vishnu's personal user id; never found through getUpdates). GitHub can start scheduled runs hours late: if the reel is ready after 7:30 AM, it posts as soon as it is ready instead of skipping the day.
+13a. **Posted by hand?** Run **Mark posted manually** in the Actions tab (date defaults to today). It cancels that day's auto-post (and the day's make run, if it hasn't run yet) and logs the topic as used so it never repeats.
 
 ## Storage
-14. **Clean up every day** (9 PM IST): a reel's video, audio and script are deleted from GitHub 3 days after it posts (7 days if it never posted), build files after 2 days, and run logs after 14 days. TOPICS.md and the topic history are never deleted.
+14. **Clean up every day**, right after the 7:30 AM post: a reel's video, audio and script are deleted from GitHub 3 days after it posts (7 days if it never posted), build files after 2 days, and run logs after 14 days. TOPICS.md and the topic history are never deleted.
 
 ## Cost
 15. **Completely free.** Gemini free tier only (no billing), free news feeds, code-drawn characters, GitHub Actions free minutes, direct upload to Instagram. Never add a paid service.

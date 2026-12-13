@@ -2,7 +2,7 @@ name: Make daily reel
 
 on:
   schedule:
-    - cron: "0 22 * * *"   # 3:30 AM IST every day (4 h before the 7:30 AM post, room for late GitHub runs)
+    - cron: "43 21 * * *"   # 3:13 AM IST every day (well before the 7:30 AM post; GitHub can start late)
   workflow_dispatch:
     inputs:
       date:
@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 concurrency:
   group: make-reel
@@ -45,6 +46,7 @@ jobs:
 
       - name: Save history and character sheets
         run: |
+          [ -d out ] || exit 0
           git config user.name "chhutta-chillar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json TOPICS.md assets/
@@ -57,6 +59,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTO_POST: ${{ vars.AUTO_POST }}
         run: |
+          if [ ! -d out ] || [ -z "$(ls -A out 2>/dev/null)" ]; then echo "No reel today (already posted by hand)."; exit 0; fi
           D=$(ls -1 out | sort | tail -1)
           gh release create "reel-$D" out/$D/reel.mp4 out/$D/cover.jpg out/$D/caption.txt out/$D/script.json out/$D/narration.wav \
             --title "Reel for $D" --notes "Daily reel. Topic scores and status are in the matching issue." || \
@@ -70,6 +73,22 @@ jobs:
           for N in $(gh issue list --state open --label reel --limit 50 --json number,title --jq ".[] | select(.title==\"Reel for $D\") | .number"); do
             gh issue close "$N" --comment "Replaced by a new reel for $D."; done
           gh issue create --title "Reel for $D" --label "$LABELS" --body-file body.md
+
+      - name: Built late? Post now instead of skipping the day
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTO_POST: ${{ vars.AUTO_POST }}
+        run: |
+          [ -d out ] && [ -n "$(ls -A out 2>/dev/null)" ] || exit 0
+          [ "$AUTO_POST" = "false" ] && exit 0
+          NOW=$(TZ=Asia/Kolkata date +%H%M)
+          if [ "$NOW" -ge 0730 ] && [ "$NOW" -lt 2330 ]; then
+            echo "Ready after 7:30 AM IST ($NOW), posting now."
+            gh workflow run post-reel.yml --ref main
+          else
+            echo "Ready before 7:30 AM IST ($NOW); the 7:30 AM run will post it."
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()

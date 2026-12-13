@@ -16,6 +16,9 @@ def caption_for(reel):
 
 def main():
     today = os.getenv("REEL_DATE") or datetime.datetime.now(zoneinfo.ZoneInfo(TZ)).date().isoformat()
+    if any(e["date"] == today and e.get("posted") for e in topics.load()):
+        print(f"{today} is already marked posted (posted by hand); no reel to make today.")
+        return
     out = Path(os.getenv("OUT_DIR", "out")) / today
     out.mkdir(parents=True, exist_ok=True)
 
@@ -31,8 +34,10 @@ def main():
     print("3/3 Animate (code-drawn characters, lip sync from the voice)")
     mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today)
 
-    print("Cover image")
+    print("Cover image (also added as the last 0.2 s of the reel, used as the Instagram cover)")
     cover.build(reel, str(out))
+    reel["thumb_offset_ms"] = cover.append_to_reel(mp4, str(out / "cover.jpg"))
+    (out / "script.json").write_text(json.dumps(reel, ensure_ascii=False, indent=2), encoding="utf-8")
 
     caption = caption_for(reel)
     (out / "caption.txt").write_text(caption, encoding="utf-8")

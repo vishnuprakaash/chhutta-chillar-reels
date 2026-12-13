@@ -1,8 +1,11 @@
 name: Clean up storage
 
 on:
+  workflow_run:              # right after the 7:30 AM IST post
+    workflows: ["Post approved reels"]
+    types: [completed]
   schedule:
-    - cron: "30 15 * * *"   # 9:00 PM IST
+    - cron: "30 4 * * *"    # 10:00 AM IST fallback, in case the post run didn't happen
   workflow_dispatch:
 
 permissions:

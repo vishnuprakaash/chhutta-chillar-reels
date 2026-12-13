@@ -1,0 +1,48 @@
+name: Mark posted manually
+
+# Posted a reel yourself? Run this: it cancels that day's auto-post and logs the topic as used so it never repeats.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date of the reel (YYYY-MM-DD). Leave empty for today (IST)."
+        required: false
+        default: ""
+      instagram:
+        description: "Optional: link to the Instagram post."
+        required: false
+        default: ""
+      topic:
+        description: "Optional: the topic, only if you posted something the pipeline didn't make."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: post-reel
+  cancel-in-progress: false
+
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Mark posted, cancel the auto-post, log the topic
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DAY: ${{ inputs.date }}
+          IG_LINK: ${{ inputs.instagram }}
+          TOPIC: ${{ inputs.topic }}
+        run: python -m reelbot.manual
+      - name: Save the topic log
+        run: |
+          git config user.name "chhutta-chillar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json TOPICS.md
+          git diff --cached --quiet || (git commit -m "Mark reel as posted by hand" && git fetch -q origin main && git rebase -q origin/main && git push)
