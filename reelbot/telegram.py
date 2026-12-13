@@ -19,7 +19,14 @@ def chat_id():
                            "and press Start once in the bot's chat so it is allowed to message you.")
     return cid
 
-def send_reel(video_path, caption):
+def send_cover(cover_path):
+    with open(cover_path, "rb") as f:
+        return _call("sendPhoto", data={"chat_id": chat_id()}, files={"photo": ("cover.jpg", f, "image/jpeg")}).get("message_id")
+
+def send_reel(video_path, caption, cover_path=None):
+    """Cover image first (if there is one), then the video with the caption."""
+    if cover_path and os.path.exists(cover_path):
+        send_cover(cover_path)
     cap = caption if len(caption) <= 1024 else caption[:1020] + "..."
     with open(video_path, "rb") as f:
         msg = _call("sendVideo", data={"chat_id": chat_id(), "caption": cap, "supports_streaming": "true",
@@ -34,8 +41,9 @@ if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD r
         d = tempfile.mkdtemp()
         subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4",
                         "--pattern", "caption.txt", "--pattern", "script.json"], check=True)
+        subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "cover.jpg"])  # older reels have none
         prepare_for_instagram(d)
-        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", open(f"{d}/caption.txt", encoding="utf-8").read()))
+        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", open(f"{d}/caption.txt", encoding="utf-8").read(), f"{d}/cover.jpg"))
     else:
         cid = chat_id()
         _call("sendMessage", data={"chat_id": cid, "text": "Chhutta Chillar bot connected. Daily reels will arrive here at 7 PM."})

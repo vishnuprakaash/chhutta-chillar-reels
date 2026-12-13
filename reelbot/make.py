@@ -2,7 +2,7 @@
 import json, os, sys, datetime, zoneinfo
 from pathlib import Path
 from .config import DATA, TZ, WATERMARK
-from . import script_gen, tts, video, topics
+from . import script_gen, tts, video, topics, cover
 
 def caption_for(reel):
     seen, tags = set(), []
@@ -30,6 +30,9 @@ def main():
 
     print("3/3 Animate (code-drawn characters, lip sync from the voice)")
     mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today)
+
+    print("Cover image")
+    cover.build(reel, str(out))
 
     caption = caption_for(reel)
     (out / "caption.txt").write_text(caption, encoding="utf-8")

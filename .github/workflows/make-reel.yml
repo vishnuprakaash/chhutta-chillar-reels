@@ -58,14 +58,17 @@ jobs:
           AUTO_POST: ${{ vars.AUTO_POST }}
         run: |
           D=$(ls -1 out | sort | tail -1)
-          gh release create "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav \
+          gh release create "reel-$D" out/$D/reel.mp4 out/$D/cover.jpg out/$D/caption.txt out/$D/script.json out/$D/narration.wav \
             --title "Reel for $D" --notes "Daily reel. Topic scores and status are in the matching issue." || \
-          gh release upload "reel-$D" out/$D/reel.mp4 out/$D/caption.txt out/$D/script.json out/$D/narration.wav --clobber
+          gh release upload "reel-$D" out/$D/reel.mp4 out/$D/cover.jpg out/$D/caption.txt out/$D/script.json out/$D/narration.wav --clobber
           URL="https://github.com/${{ github.repository }}/releases/download/reel-$D/reel.mp4"
           python -m reelbot.review out/$D/script.json "$URL" > body.md
           gh label create reel --color 5319e7 2>/dev/null || true
           gh label create approved --color 0e8a16 2>/dev/null || true
           if [ "$AUTO_POST" = "false" ]; then LABELS="reel"; else LABELS="reel,approved"; fi
+          # a re-run for the same day replaces the earlier reel, so close its issue (it must not post twice)
+          for N in $(gh issue list --state open --label reel --limit 50 --json number,title --jq ".[] | select(.title==\"Reel for $D\") | .number"); do
+            gh issue close "$N" --comment "Replaced by a new reel for $D."; done
           gh issue create --title "Reel for $D" --label "$LABELS" --body-file body.md
 
       - uses: actions/upload-artifact@v4

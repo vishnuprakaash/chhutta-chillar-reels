@@ -36,6 +36,7 @@ class Reel(BaseModel):
     scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
     caption_hi: str = Field(description="One-line Hindi hook for the Instagram caption, in Devanagari.")
     caption_en: str = Field(description="English gloss of the hook.")
+    cover_text_hi: str = Field(description="Click-bait title for the Instagram cover image, in Devanagari: 3 to 7 words that open a curiosity gap (a shocking number, a contradiction, a 'you won't believe' twist) true to the reel. No real person's name, no false claim, no follow/like ask.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
 
 def _history():

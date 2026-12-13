@@ -13,7 +13,9 @@ def body(script_path, video_url):
     ranking = "\n".join(f"| {c['viral_score']} | {_c(c['topic'])} | {c['relatability']}/{c['shareability']}/{c['comedy_potential']}/{c['strong_ending']}/{c['freshness']}/{c['safety']} | {_c(c['reason'])} |" for c in rk) or "| - | ranking unavailable | | |"
     cap = open(script_path.replace("script.json", "caption.txt"), encoding="utf-8").read()
     return f"""**Watch the reel:** {video_url}
+**Cover image:** {video_url.replace("reel.mp4", "cover.jpg")}
 
+**Cover title:** {r.get('cover_text_hi', '')}
 **Topic:** {r['topic']} ({r['pillar']})
 **Why today:** {r['why_today']}
 **Check before approving:** {r['risk_notes']}

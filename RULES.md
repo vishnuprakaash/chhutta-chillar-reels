@@ -19,9 +19,10 @@ These rules are permanent. The script writer and the topic scorer read this file
 ## Video
 11. **Watermark** "@chuttachillar" (exact spelling) in the top-right corner of every reel.
 12. **No "AI-generated" label on the video.** Only Instagram's own AI flag (`is_ai_generated`) is set on the post.
+12a. **Click-bait cover image with every reel.** The make step also draws a cover (the reel's set, Bablu looking shocked, a big Devanagari title of 3 to 7 words that opens a curiosity gap, and the @chuttachillar watermark). It must stay true to the reel: no false claims, no real person's name or likeness. It is used as the Instagram cover (first frames plus `thumb_offset=0`) and sent to Telegram with the video and caption.
 
 ## Delivery
-13. Every reel posts to Instagram (@chhutta.chillar) at 7 PM IST, and the same video and caption are sent to Vishnu's private chat with the Telegram bot (chat set by the `TG_CHAT_ID` secret; never found through getUpdates).
+13. Every reel posts to Instagram (@chhutta.chillar) at 7 PM IST, and the same cover image, video and caption are sent to Vishnu's private chat with the Telegram bot (chat set by the `TG_CHAT_ID` secret; never found through getUpdates).
 
 ## Storage
 14. **Clean up every day** (9 PM IST): a reel's video, audio and script are deleted from GitHub 3 days after it posts (7 days if it never posted), build files after 2 days, and run logs after 14 days. TOPICS.md and the topic history are never deleted.
