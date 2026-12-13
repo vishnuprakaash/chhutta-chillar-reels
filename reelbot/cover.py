@@ -2,7 +2,7 @@
 The script writer supplies headline, sticker, punch line, face and prop. Hindi text is shaped by libass (FFmpeg).
 Everything important sits inside Instagram's 3:4 profile-grid crop (y 240 to 1680 of 1920)."""
 import math, os, subprocess
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 from . import puppets as P
 from .config import WATERMARK, NARRATOR
 
@@ -51,42 +51,128 @@ def _prop(d, kind, x, y):
         d.ellipse([x - 90, y - 200, x - 5, y - 135], outline=(250, 210, 80), width=14)
         d.ellipse([x + 5, y - 200, x + 90, y - 135], outline=(250, 210, 80), width=14)
 
-def _burst(d, cx, cy, r, col):
+def _burst(d, cx, cy, r, col, n=32, inner=0.8):
     pts = []
-    for i in range(32):
-        a = math.pi * 2 * i / 32
-        rr = r if i % 2 == 0 else r * 0.8
+    for i in range(n):
+        a = math.pi * 2 * i / n
+        rr = r if i % 2 == 0 else r * inner
         pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
     d.polygon(pts, fill=col)
     d.line(pts + [pts[0]], fill=OUT, width=7)
 
-def build(reel, out_dir):
+# bold background colours (dark centre ray, light ray), rotated by date so the grid stays varied
+BGS = [((178, 24, 38), (214, 48, 52)), ((22, 64, 150), (40, 96, 196)), ((92, 30, 140), (124, 54, 178)),
+       ((8, 112, 104), (20, 146, 132)), ((206, 92, 10), (236, 122, 26)), ((24, 24, 30), (52, 52, 64))]
+LAYOUTS = ["closeup", "versus", "reveal"]
+FACES = ["angry", "crying", "smug", "confused", "shocked", "excited", "annoyed"]
+
+def _background(seed):
+    dark, light = BGS[seed % len(BGS)]
+    img = Image.new("RGB", (W, H), dark)
+    d = ImageDraw.Draw(img)
+    cx, cy, n = W // 2, 1000, 28
+    for i in range(0, n, 2):                       # sunburst rays from behind the face
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        d.polygon([(cx, cy), (cx + math.cos(a0) * 2600, cy + math.sin(a0) * 2600),
+                   (cx + math.cos(a1) * 2600, cy + math.sin(a1) * 2600)], fill=light)
+    vig = Image.new("L", (W, H), 0); vd = ImageDraw.Draw(vig)  # darker edges so the middle pops
+    for r in range(0, 1300, 20):
+        vd.ellipse([cx - 1300 + r, cy - 1500 + r, cx + 1300 - r, cy + 1500 - r], fill=max(0, 150 - r // 7))
+    img = Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), img, vig)
+    return img
+
+def _prop_img(kind, scale):
+    lay = Image.new("RGBA", (500, 500), (0, 0, 0, 0))
+    _prop(ImageDraw.Draw(lay), kind, 250, 250)
+    return lay.resize((int(500 * scale), int(500 * scale)), Image.LANCZOS)
+
+def _circle(d, cx, cy, r):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(20, 20, 20), width=22)
+    d.ellipse([cx - r + 4, cy - r + 4, cx + r - 4, cy + r - 4], outline=(255, 40, 40), width=14)
+
+def _arrow(d, x0, y0, x1, y1):
+    """Thick red arrow from (x0, y0) pointing at (x1, y1)."""
+    ang = math.atan2(y1 - y0, x1 - x0); L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = math.cos(ang), math.sin(ang); px, py = -uy, ux
+    sw, hw, hl = 26, 70, 95
+    bx, by = x1 - ux * hl, y1 - uy * hl
+    pts = [(x0 + px * sw, y0 + py * sw), (bx + px * sw, by + py * sw), (bx + px * hw, by + py * hw), (x1, y1),
+           (bx - px * hw, by - py * hw), (bx - px * sw, by - py * sw), (x0 - px * sw, y0 - py * sw)]
+    d.polygon(pts, fill=(255, 40, 40))
+    d.line(pts + [pts[0]], fill=(20, 20, 20), width=8)
+
+def _paste_char(img, name, face, scale, head_x, head_y, flip=False):
+    spr = P.sprite(name, 2 if face in ("shocked", "excited", "crying") else 0, "open", face, scale)
+    if flip:
+        spr = spr.transpose(Image.FLIP_LEFT_RIGHT)
+    hy = int(spr.height * 330 / 1400)
+    img.paste(spr, (int(head_x - spr.width / 2), int(head_y - hy)), spr)
+    return spr
+
+def _pick(c, hist_prev):
+    layout = c.get("layout") if c.get("layout") in LAYOUTS else LAYOUTS[0]
+    face = c.get("face") if c.get("face") in FACES else "shocked"
+    if hist_prev:   # never the same layout or face two covers in a row
+        if layout == hist_prev.get("cover_layout"):
+            layout = LAYOUTS[(LAYOUTS.index(layout) + 1) % len(LAYOUTS)]
+        if face == hist_prev.get("cover_face"):
+            face = FACES[(FACES.index(face) + 1) % len(FACES)]
+    return layout, face
+
+def build(reel, out_dir, prev=None):
+    """prev: the previous history entry (to avoid repeating its layout and face)."""
     c = reel.get("cover") or {}
     who = c.get("character") if c.get("character") in P.CHAR else NARRATOR
-    face = c.get("face") if c.get("face") in P.EXPRESSIONS else "shocked"
-    loc = reel["scenes"][0].get("location", "shop")
-    if loc in ("phone_chat", "video_call"):
-        loc = "shop"
-    img = P.location(loc, W, H, seed=99)
-    # character: face centred in the grid crop, a little left so the prop fits on the right
-    spr = P.sprite(who, 2 if face in ("shocked", "excited") else 0, "open", face, 1.25)
-    head_cy = int(spr.height * 330 / 1400)
-    img.paste(spr, (int(W * 0.46 - spr.width / 2), 930 - head_cy), spr)
+    layout, face = _pick(c, prev)
+    co = c.get("co_star") if c.get("co_star") in P.CHAR and c.get("co_star") != who else ("Papa" if who != "Papa" else NARRATOR)
+    co_face = c.get("co_star_face") if c.get("co_star_face") in P.EXPRESSIONS else "smug"
+    if co_face == face:
+        co_face = "smug" if face != "smug" else "angry"
+    prop = c.get("prop") if c.get("prop") in ("phone", "cash", "coins", "form", "toffee", "gift") else None
+    seed = sum(map(ord, reel.get("date", ""))) + LAYOUTS.index(layout)
+    img = _background(seed)
     d = ImageDraw.Draw(img)
-    if c.get("prop") and c["prop"] != "none":
-        _prop(d, c["prop"], int(W * 0.8), 1270)
     sticker = _esc(c.get("sticker"))
+    st_pos = None
+    if layout == "closeup":
+        if prop:
+            pi = _prop_img(prop, 1.0); img.paste(pi, (230 - pi.width // 2, 1290 - pi.height // 2), pi)
+            d = ImageDraw.Draw(img); _circle(d, 230, 1290, 210)
+        _paste_char(img, who, face, 2.5, 690, 960)
+        d = ImageDraw.Draw(img)
+        if prop:
+            _arrow(d, 470, 860, 330, 1110)
+        st_pos = (225, 760)
+    elif layout == "versus":
+        _paste_char(img, who, face, 1.4, 265, 950)
+        _paste_char(img, co, co_face, 1.4, 815, 950, flip=True)
+        d = ImageDraw.Draw(img)
+        _burst(d, 540, 1210, 115, (255, 255, 255), n=20, inner=0.72)
+        st_pos = (540, 560)
+    else:  # reveal
+        _paste_char(img, who, face, 1.6, 300, 900)
+        if prop:
+            pi = _prop_img(prop, 1.45); img.paste(pi, (790 - pi.width // 2, 1160 - pi.height // 2), pi)
+            d = ImageDraw.Draw(img); _circle(d, 790, 1160, 290)
+            _arrow(d, 540, 820, 640, 950)
+        d = ImageDraw.Draw(img)
+        st_pos = (880, 640)
     if sticker:
-        _burst(d, 205, 1250, 175, (225, 50, 45))
+        _burst(d, st_pos[0], st_pos[1], 135 if layout == "versus" else 165, (255, 214, 0), n=24, inner=0.82)
     bg = f"{out_dir}/cover_bg.png"
     img.save(bg)
 
-    headline = _esc(c.get("headline") or reel.get("cover_text_hi") or reel.get("caption_hi", ""))
+    headline = _esc(c.get("headline") or reel.get("caption_hi", ""))
+    hl = _esc(c.get("highlight"))
+    if hl and hl in headline:   # one word in yellow
+        headline = headline.replace(hl, "{\\c&H00D7FF&}" + hl + "{\\c&HFFFFFF&}", 1)
     punch = _esc(c.get("punch_line"))
     ev = [f"Dialogue: 1,0:00:00.00,0:00:10.00,Head,,0,0,0,,{headline}"]
+    if layout == "versus":
+        ev.append("Dialogue: 2,0:00:00.00,0:00:10.00,Vs,,0,0,0,,{\\pos(540,1210)}बनाम")
     if sticker:
-        size = 100 if len(sticker) <= 6 else (80 if len(sticker) <= 8 else 62)
-        ev.append(f"Dialogue: 2,0:00:00.00,0:00:10.00,Sticker,,0,0,0,,{{\\pos(205,1250)\\frz12\\fs{size}}}{sticker}")
+        size = 88 if len(sticker) <= 6 else (72 if len(sticker) <= 9 else 60)
+        ev.append(f"Dialogue: 2,0:00:00.00,0:00:10.00,Sticker,,0,0,0,,{{\\pos({st_pos[0]},{st_pos[1]})\\frz10\\fs{size}}}{sticker}")
     if punch:
         ev.append(f"Dialogue: 1,0:00:00.00,0:00:10.00,Punch,,0,0,0,,{punch}")
     if WATERMARK:
@@ -101,9 +187,10 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Head,Noto Sans Devanagari,124,&H00101010,&H00101010,&H0030D8FF,&H00000000,1,0,0,0,100,100,0,-2,3,24,0,8,60,60,{GRID_TOP + 30},1
-Style: Sticker,Noto Sans Devanagari,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H00000000,1,0,0,0,100,100,0,0,1,6,0,5,0,0,0,1
-Style: Punch,Noto Sans Devanagari,76,&H00FFFFFF,&H00FFFFFF,&H00141414,&H00141414,1,0,0,0,100,100,0,0,3,20,0,2,60,60,{H - GRID_BOT + 40},1
+Style: Head,Noto Sans Devanagari,124,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,11,7,8,50,50,{GRID_TOP + 20},1
+Style: Sticker,Noto Sans Devanagari,84,&H00101010,&H00101010,&H00FFFFFF,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: Vs,Noto Sans Devanagari,66,&H00101010,&H00101010,&H00FFFFFF,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: Punch,Noto Sans Devanagari,76,&H00FFFFFF,&H00FFFFFF,&H001A1A1A,&H001A1A1A,1,0,0,0,100,100,0,0,3,20,0,2,60,60,{H - GRID_BOT + 30},1
 Style: Mark,DejaVu Sans,44,&H30FFFFFF,&H30FFFFFF,&H90000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,9,40,40,100,1
 
 [Events]
@@ -112,6 +199,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     out = f"{out_dir}/cover.jpg"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", bg, "-vf", f"ass={ass}",
                     "-frames:v", "1", "-q:v", "2", out], check=True)
+    reel["cover_used"] = {"layout": layout, "face": face}
     return out
 
 def append_to_reel(reel_mp4, cover_jpg):

@@ -29,7 +29,7 @@ CHAR = {
                    top="jacket", top_col="#5a4a8a", top_col2="#463a6e", lower="pants", acc=None, age=0, height=0.94, build=0.95),
 }
 
-EXPRESSIONS = ["neutral", "deadpan", "smile", "shocked", "annoyed", "sad", "excited"]
+EXPRESSIONS = ["neutral", "deadpan", "smile", "shocked", "annoyed", "sad", "excited", "angry", "crying", "smug", "confused"]
 
 def _darker(col, f=0.8):
     return tuple(max(0, int(v * f)) for v in col)
@@ -163,7 +163,7 @@ def _draw_character(name, mouth, eyes, expr, scarf_col=None):
             d.ellipse([cx + x * k - 2 * k, y * k - 2 * k, cx + x * k + 2 * k, y * k + 2 * k], fill=_darker(skin, 0.68))
     # eyes
     ey = head_y - 10
-    brow_dy = {"shocked": -22, "excited": -16, "annoyed": 6, "sad": -4}.get(expr, 0)
+    brow_dy = {"shocked": -22, "excited": -16, "annoyed": 6, "sad": -4, "angry": 10, "crying": -6}.get(expr, 0)
     for sgn in (-1, 1):
         ex = sgn * 52
         if eyes == "closed":
@@ -173,7 +173,8 @@ def _draw_character(name, mouth, eyes, expr, scarf_col=None):
             E(ex - 26 * big, ey - 22 * big, ex + 26 * big, ey + 22 * big, fill=(255, 255, 255))
             E(ex - 11, ey - 9, ex + 11, ey + 13, fill=(35, 25, 20))
             d.ellipse([cx + (ex - 4) * k, (ey - 5) * k, cx + (ex + 2) * k, (ey + 1) * k], fill=(255, 255, 255))
-            lid = {"deadpan": 0.48, "annoyed": 0.4, "sad": 0.25}.get(expr, 0.0)
+            lid = {"deadpan": 0.48, "annoyed": 0.4, "sad": 0.25, "angry": 0.32, "crying": 0.3, "smug": 0.42}.get(expr, 0.0)
+            if expr == "confused" and sgn < 0: lid = 0.3
             if eyes == "half": lid = max(lid, 0.6)
             if lid > 0:
                 top_y = ey - 24 * big; cut = top_y + 46 * big * lid
@@ -183,8 +184,15 @@ def _draw_character(name, mouth, eyes, expr, scarf_col=None):
         # brows
         bcol = (150, 150, 150) if s["hair"] == "#eeeeea" else _darker(hair, 0.9)
         by = ey - 48 + brow_dy
-        din, dout = {"annoyed": (12, -6), "sad": (-12, 6)}.get(expr, (0, 0))
+        if expr in ("smug", "confused") and sgn > 0: by -= 22          # one eyebrow up
+        din, dout = {"annoyed": (12, -6), "sad": (-12, 6), "angry": (20, -12), "crying": (-14, 8)}.get(expr, (0, 0))
         d.line([P(ex - 30 * sgn, by + din), P(ex + 30 * sgn, by + dout)], fill=bcol, width=9 * k)
+    if expr == "crying" and eyes != "closed":                      # tears
+        for sgn in (-1, 1):
+            tx = sgn * 52
+            for j in range(2):
+                ty = ey + 30 + j * 46
+                d.ellipse([cx + (tx - 10) * k, ty * k, cx + (tx + 10) * k, (ty + 28) * k], fill=(110, 190, 245), outline=OUT, width=2 * k)
     if s["glasses"]:
         for sgn in (-1, 1):
             ex = sgn * 52
@@ -205,8 +213,18 @@ def _draw_character(name, mouth, eyes, expr, scarf_col=None):
     # mouth
     mY = head_y + 105
     smile = expr in ("smile", "excited")
-    frown = expr == "sad"
-    if mouth == 0:
+    frown = expr in ("sad", "crying")
+    if mouth == 0 and expr == "angry":
+        R(-40, mY - 12, 40, mY + 16, r=6, fill=(250, 250, 245))      # gritted teeth
+        d.line([P(-38, mY + 2), P(38, mY + 2)], fill=OUT, width=3 * k)
+    elif mouth == 0 and expr == "crying":
+        E(-30, mY - 6, 30, mY + 30, fill=(95, 32, 32))                # wailing
+    elif mouth == 0 and expr == "smug":
+        d.arc([cx - 10 * k, (mY - 26) * k, cx + 46 * k, (mY + 10) * k], 20, 150, fill=OUT, width=6 * k)
+        d.line([P(-30, mY + 4), P(0, mY + 6)], fill=OUT, width=6 * k)
+    elif mouth == 0 and expr == "confused":
+        d.line([P(-30, mY + 8), P(-5, mY - 2), P(20, mY + 6), P(34, mY - 4)], fill=OUT, width=6 * k)
+    elif mouth == 0:
         if smile:
             d.arc([cx - 40 * k, (mY - 30) * k, cx + 40 * k, (mY + 14) * k], 20, 160, fill=OUT, width=6 * k)
         elif frown:

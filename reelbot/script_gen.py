@@ -12,7 +12,7 @@ from .config import ROOT
 Speaker = Literal["Bablu", "Dadi", "Papa", "Mummy", "Rinku", "Chhedi", "Pinky"]
 Motion = Literal["push_in", "pull_out", "pan_left", "pan_right", "still"]
 Location = Literal["shop", "kitchen", "tea_shop", "road", "living_room", "phone_chat", "video_call", "wedding_hall"]
-Expression = Literal["neutral", "deadpan", "smile", "shocked", "annoyed", "sad", "excited"]
+Expression = Literal["neutral", "deadpan", "smile", "shocked", "annoyed", "sad", "excited", "angry", "crying", "smug", "confused"]
 
 class OnScreen(BaseModel):
     name: Speaker
@@ -30,11 +30,15 @@ class Scene(BaseModel):
 Prop = Literal["phone", "cash", "coins", "form", "toffee", "gift", "none"]
 
 class Cover(BaseModel):
+    layout: Literal["closeup", "versus", "reveal"] = Field(description="closeup = one huge face reacting, with the prop circled; versus = two characters facing off (two sides of the story); reveal = a character next to a giant circled prop with an arrow (the thing everyone should look at). Pick what fits the story and don't repeat yesterday's.")
     headline: str = Field(description="Short shocking headline in Devanagari, 2 to 5 words, curiosity gap, true to the reel (e.g. 'सर्वर ने हाथ जोड़े!').")
+    highlight: str = Field(description="The ONE word from the headline to colour yellow, copied exactly as it appears in the headline.")
     sticker: str = Field(description="Big sticker: a number or amount works best, max 10 characters (e.g. '₹50,000', '30 लाख', '3 दिन').")
     punch_line: str = Field(description="One short punch line in Devanagari, 3 to 7 words, shown at the bottom of the cover.")
     character: Speaker = Field(description="Whose face is on the cover. Usually Bablu.")
-    face: Expression = Field(description="The face: shocked or annoyed or excited usually works best.")
+    face: Expression = Field(description="The face, matching the story's emotion: angry, crying, smug, confused, shocked, excited or annoyed. Vary it; don't reuse yesterday's face.")
+    co_star: Speaker = Field(description="Second character for the versus layout (ignored otherwise); a cast member on the other side of the story.")
+    co_star_face: Expression = Field(description="The co-star's face, contrasting with the main face (e.g. smug vs angry).")
     prop: Prop = Field(description="One prop held next to the character that fits the story.")
 
 class Reel(BaseModel):
@@ -157,6 +161,7 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
 def write_script(today: str, research_notes: str, chosen: dict | None = None) -> Reel:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-120:]]
+    recent_covers = "; ".join(f"{h['date']} {h.get('cover_layout', '?')}/{h.get('cover_face', '?')}" for h in _history()[-3:]) or "none"
     if chosen:
         chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                         f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
@@ -194,8 +199,8 @@ SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuo
 - Curiosity: include ONE "most people don't know this" fact or the real reason behind something, true and from the headlines or common knowledge. Put it in `curiosity_fact`.
 - Conversation starter: the LAST scene ends on a rhetorical line that invites people to answer, like "आपके साथ भी हुआ है ना?" or "आप किसकी तरफ हो?". Never "comment karo", "like", "share" or "follow". Copy it into `conversation_line`. The sign-off is added after it automatically.
 - Simplicity: plain language, one clear message, short and engaging.
-COVER: also fill `cover`, the click-bait cover for the Instagram grid: a short shocking headline, a big sticker (a number or amount works best),
-a punch line, whose face and which expression, and one prop. True to the reel, no real person's name, no false claim, no follow/like ask.
+COVER: also fill `cover`, the click-bait cover for the Instagram grid: a layout, a short shocking headline with one highlighted word, a big sticker (a number or amount works best),
+a punch line, whose face and which expression (and a contrasting co-star for versus), and one prop. Previous covers: {recent_covers}. True to the reel, no real person's name, no false claim, no follow/like ask.
 Total spoken length 45 to 65 seconds (about 110 to 160 Hindi words), before the sign-off.
 Write the way people in North Indian towns actually talk, not newspaper Hindi or shuddh Hindi.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
