@@ -38,6 +38,9 @@ def main():
         return
     for iss in sorted(issues, key=lambda x: x["number"]):
         tag = iss["title"].split()[-1]          # "Reel for 2026-12-12" -> 2026-12-12
+        if tag > now.date().isoformat():
+            print(f"{tag} is made ahead of time; it posts on its own day.")
+            continue
         if any(e["date"] == tag and e.get("posted") for e in topics.load()):
             print(f"{tag} is already marked posted (posted by hand?); closing without posting.")
             gh("issue", "close", str(iss["number"]), "--comment", "Already marked posted, so it was not auto-posted.")

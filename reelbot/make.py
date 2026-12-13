@@ -19,6 +19,9 @@ def main():
     if any(e["date"] == today and e.get("posted") for e in topics.load()):
         print(f"{today} is already marked posted (posted by hand); no reel to make today.")
         return
+    if os.getenv("GITHUB_EVENT_NAME") == "schedule" and any(e["date"] == today for e in topics.load()):
+        print(f"A reel for {today} was already made ahead of time; the scheduled run keeps it.")
+        return
     out = Path(os.getenv("OUT_DIR", "out")) / today
     out.mkdir(parents=True, exist_ok=True)
 

@@ -82,7 +82,8 @@ jobs:
         run: |
           [ -d out ] && [ -n "$(ls -A out 2>/dev/null)" ] || exit 0
           [ "$AUTO_POST" = "false" ] && exit 0
-          NOW=$(TZ=Asia/Kolkata date +%H%M)
+          NOW=$(TZ=Asia/Kolkata date +%H%M); TODAY=$(TZ=Asia/Kolkata date +%F); D=$(ls -1 out | sort | tail -1)
+          if [ "$D" != "$TODAY" ]; then echo "Reel for $D is made ahead of time; it posts at 7:30 AM IST on $D."; exit 0; fi
           if [ "$NOW" -ge 0730 ] && [ "$NOW" -lt 2330 ]; then
             echo "Ready after 7:30 AM IST ($NOW), posting now."
             gh workflow run post-reel.yml --ref main
