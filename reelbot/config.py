@@ -27,7 +27,7 @@ VOICES = {
     "Pinky": ("Achernar", "Warm and tired young Indian woman on a video call from a big city far away."),
 }
 
-# 7 PM IST posting; Indian time is used for dates.
+# 7:30 AM IST posting; Indian time is used for dates.
 TZ = "Asia/Kolkata"
 
 # Handle shown on every reel (top right). Set to "" to turn off.

@@ -4,13 +4,13 @@ Every day this repo makes one Hindi satire reel narrated by Bablu, the kirana sh
 
 | Time (IST) | What happens |
 |---|---|
-| 3:00 PM | **Make**: reads today's Indian headlines from Google News (Hindi and English feeds), scores the 6 best topics for viral potential (relatable, shareable, funny, strong ending, fresh, safe) against [TOPICS.md](TOPICS.md) and picks the top one, writes one continuous script with a hook opening and the fixed sign-off in the channel bible's voice (Gemini, free tier), makes the voice first as continuous takes (Gemini TTS, free tier, one fixed voice per character), then animates code-drawn 2D characters over the audio: lips move with the voice, eyes blink, camera moves, crossfades, Hindi captions, price stickers and the @chuttachillar watermark. Publishes a GitHub release with the reel and an issue "Reel for &lt;date&gt;" with the topic scores, script and caption, labelled `approved`. |
-| 7:00 PM | **Post**: every reel labelled `approved` is re-encoded to Instagram's spec, uploaded to Instagram as a Reel (marked AI-generated in Instagram's own label, no mark on the video), and the same video and caption are sent to your Telegram bot chat. The topic, score and Instagram link go into `data/history.json`, and TOPICS.md is regenerated from it. |
+| 3:30 AM | **Make**: reads today's Indian headlines from Google News (Hindi and English feeds), scores the 6 best topics for viral potential (relatable, shareable, funny, strong ending, fresh, safe) against [TOPICS.md](TOPICS.md) and picks the top one, writes one continuous script with a hook opening and the fixed sign-off in the channel bible's voice (Gemini, free tier), makes the voice first as continuous takes (Gemini TTS, free tier, one fixed voice per character), then animates code-drawn 2D characters over the audio: lips move with the voice, eyes blink, camera moves, crossfades, Hindi captions, price stickers and the @chuttachillar watermark. Publishes a GitHub release with the reel and an issue "Reel for &lt;date&gt;" with the topic scores, script and caption, labelled `approved`. |
+| 7:30 AM | **Post**: every reel labelled `approved` is re-encoded to Instagram's spec, uploaded to Instagram as a Reel (marked AI-generated in Instagram's own label, no mark on the video), and the same cover image, video and caption are sent to your Telegram bot chat. The topic, score and Instagram link go into `data/history.json`, and TOPICS.md is regenerated from it. |
 | 9:00 PM | **Clean up**: deletes reel releases 3 days after posting (7 if never posted), build artifacts after 2 days, run logs after 14 days. History and TOPICS.md are never deleted. |
 
 **Cost: ₹0.** Gemini free tier, free Google News RSS, characters drawn by code, GitHub Actions free minutes, direct upload to Instagram.
 
-Reels post automatically. To stop a reel, close its issue before 7 PM IST. To approve each reel by hand instead, set the repository variable `AUTO_POST` to `false`; then add the label `approved` to post one.
+Reels post automatically. To stop a reel, close its issue before 7:30 AM IST. To approve each reel by hand instead, set the repository variable `AUTO_POST` to `false`; then add the label `approved` to post one.
 
 ## Rules and topic log
 * [RULES.md](RULES.md): the channel's standing rules. The pipeline reads them on every run, so editing them changes the output.

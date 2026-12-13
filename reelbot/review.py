@@ -21,7 +21,7 @@ def body(script_path, video_url):
 **Check before approving:** {r['risk_notes']}
 
 ### Approve
-Add the label **approved** to this issue (GitHub app: open the issue, tap Labels). It posts at 7 PM IST, or right away if it's already past 7.
+Add the label **approved** to this issue (GitHub app: open the issue, tap Labels). It posts at 7:30 AM IST, or right away if it's already past 7:30 AM.
 To skip today, close the issue.
 
 ### Topic ranking (viral potential)

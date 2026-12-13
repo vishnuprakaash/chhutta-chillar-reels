@@ -46,5 +46,5 @@ if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD r
         print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", open(f"{d}/caption.txt", encoding="utf-8").read(), f"{d}/cover.jpg"))
     else:
         cid = chat_id()
-        _call("sendMessage", data={"chat_id": cid, "text": "Chhutta Chillar bot connected. Daily reels will arrive here at 7 PM."})
+        _call("sendMessage", data={"chat_id": cid, "text": "Chhutta Chillar bot connected. Daily reels will arrive here at 7:30 AM."})
         print("Test message sent to", cid)
