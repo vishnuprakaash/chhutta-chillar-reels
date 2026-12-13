@@ -38,6 +38,9 @@ To skip today, close the issue.
 ### Facts used (check against the headlines)
 {claims}
 
+### Fact and logic check (changes made before the voice)
+{chr(10).join("- " + x for x in r.get("fact_check", [])) or "- not run"}
+
 ### Caption
 ```
 {cap}

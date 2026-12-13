@@ -207,6 +207,56 @@ Only use facts stated in the headlines; keep claims general where details are un
     reel = r.parsed if isinstance(r.parsed, Reel) else Reel.model_validate_json(r.text)
     return reel
 
+class CheckedLine(BaseModel):
+    line_hi: str = Field(description="The line, unchanged if it was fine, otherwise rewritten in the same voice and length.")
+    line_en: str = Field(description="English meaning of the (possibly rewritten) line.")
+    on_screen_text: str = Field(description="The sticker text, unchanged if fine; fixed or emptied if it states an unsupported number.")
+
+class FactCheck(BaseModel):
+    lines: List[CheckedLine] = Field(description="Exactly one entry per input scene, same order.")
+    changes: List[str] = Field(description="One short English note per change: what was wrong and what it became. Empty list if nothing changed.")
+
+def fact_check(reel: dict, research_notes: str) -> dict:
+    """Second pass before the voice: every line is checked against the headlines. Lines that state a number,
+    duration, amount or event the headlines don't contain are rewritten, and jokes that contradict the facts
+    (e.g. EMIs on a car someone won for free) are fixed. Satire, hook, flow and the closing question stay."""
+    scenes = reel["scenes"]
+    listing = "\n".join(f"{i+1}. [{s['speaker']}] {s['line_hi']}  (sticker: {s.get('on_screen_text') or '-'})  // {s['line_en']}"
+                        for i, s in enumerate(scenes))
+    prompt = f"""You are the fact and logic checker for a Hindi satire reel. The writer may only use facts stated in the headlines below.
+
+HEADLINES (the only source of facts):
+{research_notes}
+
+TOPIC: {reel['topic']}
+SCRIPT ({len(scenes)} scenes, in order):
+{listing}
+
+Check every line and sticker:
+1. FACTS: any specific number, amount, duration, place, date, rule or event presented as what happened in the news must appear in the headlines.
+   If it does not, rewrite the line to drop or generalise it (e.g. "कई दिन" only if the headline implies it, otherwise remove the detail).
+   Clearly imagined jokes, exaggerations obviously meant as jokes, Bablu's own life and opinions, and general common knowledge are fine.
+2. LOGIC: a joke or turn must not contradict the facts of the story (e.g. talking about EMIs on a car someone wins for free,
+   or a price rise in a story about a price cut). Rewrite it so the joke still lands and is consistent.
+3. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
+   the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
+Return exactly {len(scenes)} lines. Change as little as possible; if a line is fine, return it unchanged."""
+    r = retry(lambda: client().models.generate_content(
+        model=TEXT_MODEL, contents=prompt,
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=FactCheck, temperature=0.2)),
+        what="fact check")
+    fc = r.parsed if isinstance(r.parsed, FactCheck) else FactCheck.model_validate_json(r.text)
+    if len(fc.lines) != len(scenes):
+        print(f"   fact check returned {len(fc.lines)} lines for {len(scenes)} scenes; keeping the script as written")
+        reel["fact_check"] = ["Fact check skipped: it returned the wrong number of lines."]
+        return reel
+    for s, c in zip(scenes, fc.lines):
+        s["line_hi"], s["line_en"], s["on_screen_text"] = c.line_hi, c.line_en, c.on_screen_text
+    reel["fact_check"] = fc.changes or ["No changes needed."]
+    for ch in fc.changes:
+        print("   fact check:", ch)
+    return reel
+
 def make_script(today: str) -> dict:
     notes, _ = research(today)
     ranking = []
@@ -216,6 +266,11 @@ def make_script(today: str) -> dict:
         print("topic ranking failed, the writer will pick:", str(e)[:200])
     chosen = ranking[0] if ranking else None
     reel = write_script(today, notes, chosen).model_dump()
+    try:
+        reel = fact_check(reel, notes)
+    except Exception as e:
+        print("fact check failed, keeping the script as written:", str(e)[:200])
+        reel["fact_check"] = [f"Fact check failed: {str(e)[:150]}"]
     reel["topic_ranking"] = ranking
     reel["scenes"].append({
         "speaker": NARRATOR, "line_hi": SIGN_OFF_HI, "line_en": SIGN_OFF_EN,

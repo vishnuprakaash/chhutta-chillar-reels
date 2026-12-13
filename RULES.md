@@ -20,6 +20,7 @@ The satire tone, the continuous story, the hook opening and the sign-off stay ex
 
 ## Topics
 7. **Score before choosing.** Every day, the best candidate topics from the news are scored for viral potential: relatable, shareable, humour, emotion, strong ending, usefulness, conversation potential, curiosity, fresh and safe. The top safe topic becomes the reel.
+7a. **Fact and logic check before the voice.** After the script is written, a second pass checks every line and sticker against the headlines: any number, amount, duration, place or event the headlines don't contain is removed or generalised, and any joke that contradicts the facts (like EMIs on a car someone won for free) is rewritten. Hook, flow, voice and the closing question stay. The changes are listed in the reel's issue.
 8. **No repeats.** A topic that repeats or closely resembles anything in [TOPICS.md](TOPICS.md) scores as stale and is not chosen. The same story told from a new angle counts as a repeat.
 9. Prefer topics that leave natural room for a future brand tie-in (an everyday product, app or service that could plausibly sit on Bablu's shelf or in the story), but never name, praise or mock a real brand in the script now.
 10. All guardrails in `prompts/channel_bible.md` apply (no communal angles, no named private people, no jokes about victims, no party names).
