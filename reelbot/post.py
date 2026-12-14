@@ -62,7 +62,11 @@ def main():
         except Exception as e:
             ig_error = e
             notes.append(f"Instagram post failed: {e}")
-        if os.getenv("TG_BOT_KEY"):
+        sent_before = "Sent to Telegram." in gh("issue", "view", str(iss["number"]), "--json", "comments",
+                                                 "--jq", "[.comments[].body] | join(\"\\n\")")
+        if sent_before:
+            print("Telegram: already sent on an earlier run, not sending again")
+        elif os.getenv("TG_BOT_KEY"):
             try:
                 telegram.send_reel(f"{d}/reel.mp4", caption, f"{d}/cover.jpg")
                 notes.append("Sent to Telegram.")

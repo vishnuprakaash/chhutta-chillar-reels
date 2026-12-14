@@ -1,8 +1,10 @@
 name: Post approved reels
 
 on:
+  # Main trigger: cron-job.org calls workflow_dispatch at 7:30 AM IST.
+  # GitHub's own schedule stays as a backup; a reel that's already posted is never posted again.
   schedule:
-    - cron: "0 2 * * *"   # 7:30 AM IST every day
+    - cron: "0 2 * * *"   # 7:30 AM IST backup
   issues:
     types: [labeled]
   workflow_dispatch:
@@ -22,6 +24,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # latest history, so a second trigger sees a reel posted minutes ago
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

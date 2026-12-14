@@ -53,4 +53,4 @@ Then in the **Actions** tab run **Test Telegram connection** (leave the tag empt
 * Narrator, voices and sign-off: `reelbot/config.py`
 * Narrator story, cast, tone rules and guardrails used by the script writer: `prompts/channel_bible.md`
 * Character looks and locations: `reelbot/puppets.py` (the `CHAR` table sets skin, hair, clothes and accessories)
-* Times: the `cron` lines in `.github/workflows/` (UTC; IST is UTC+5:30)
+* Times: the two cron-job.org jobs (Asia/Kolkata time) that call workflow_dispatch for `make-reel.yml` (body `{"ref":"main","inputs":{"scheduled":"true"}}`) and `post-reel.yml` (body `{"ref":"main"}`). The `cron` lines in `.github/workflows/` (UTC; IST is UTC+5:30) are only a backup.
