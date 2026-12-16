@@ -36,6 +36,7 @@ def main():
     if not issues:
         print("Nothing approved to post.")
         return
+    failed = []
     for iss in sorted(issues, key=lambda x: x["number"]):
         tag = iss["title"].split()[-1]          # "Reel for 2026-12-12" -> 2026-12-12
         if tag > now.date().isoformat():
@@ -76,8 +77,11 @@ def main():
                 print("Telegram failed:", e)
         gh("issue", "comment", str(iss["number"]), "--body", "\n".join(notes))
         if ig_error:
-            raise ig_error
+            failed.append(ig_error)      # keep going so a stuck older reel never blocks today's
+            continue
         gh("issue", "close", str(iss["number"]))
+    if failed:
+        raise failed[0]
 
 if __name__ == "__main__":
     main()
