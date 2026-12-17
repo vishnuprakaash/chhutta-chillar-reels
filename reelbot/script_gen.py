@@ -6,7 +6,8 @@ from pydantic import BaseModel, Field
 from google.genai import types
 from .config import TEXT_MODEL, PROMPTS, DATA, SIGN_OFF_HI, SIGN_OFF_EN, NARRATOR
 from .gemini import client, retry
-from . import topics as T
+from . import topics as T, topic_bank
+import os, time
 from .config import ROOT
 
 Speaker = Literal["Bablu", "Dadi", "Papa", "Mummy", "Rinku", "Chhedi", "Pinky"]
@@ -144,7 +145,7 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
-        what="topic ranking")
+        tries=3, what="topic ranking")
     rk = r.parsed if isinstance(r.parsed, TopicRanking) else TopicRanking.model_validate_json(r.text)
     cands = [c.model_dump() for c in rk.candidates]
     for c in cands:
@@ -153,21 +154,20 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
             c["freshness"] = min(c["freshness"], 2)
             c["reason"] = f"Too close to {past['date']}: {past['topic']}. " + c["reason"]
         c["viral_score"] = viral_score(c)
+    if not cands:
+        raise RuntimeError("topic ranking returned no candidates")
     cands.sort(key=lambda c: c["viral_score"], reverse=True)
     for c in cands:
         print(f"   {c['viral_score']:>5}  {c['topic']}")
     return cands
 
-def write_script(today: str, research_notes: str, chosen: dict | None = None) -> Reel:
+def write_script(today: str, research_notes: str, chosen: dict) -> Reel:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-120:]]
     recent_covers = "; ".join(f"{h['date']} {h.get('cover_layout', '?')}/{h.get('cover_face', '?')}" for h in _history()[-3:]) or "none"
-    if chosen:
-        chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
-                        f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
-                        f"A possible hook to improve on: {chosen['hook_idea']}")
-    else:
-        chosen_block = "TASK: Pick the ONE issue from the headlines that gives the sharpest, safest reel for today and write it."
+    chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
+                    f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
+                    f"A possible hook to improve on: {chosen['hook_idea']}")
     prompt = f"""{bible}
 
 {_rules()}
@@ -204,6 +204,12 @@ a punch line, whose face and which expression (and a contrasting co-star for ver
 Total spoken length 45 to 65 seconds (about 110 to 160 Hindi words), before the sign-off.
 Write the way people in North Indian towns actually talk, not newspaper Hindi or shuddh Hindi.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
+LOGIC CHECK: the satire may set two facts against each other only if they really connect (the same money, the same people, or a real cause).
+Never make one fact "explain" an unrelated one (the mistake to avoid: a statewide remittance total of 970 crore a day set against a tea shop
+having no coin change), and never state a claim the headlines don't support (for example where "most" of some money goes).
+If a punchline needs such a stretch, write a different punchline.
+NEUTRALITY: on faith or any other sensitive topic, laugh at the situation, never at either camp, and never take the side of the critics
+or the defenders in the comments.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_HI}") is added automatically after your scenes."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,
@@ -242,7 +248,10 @@ Check every line and sticker:
    If it does not, rewrite the line to drop or generalise it (e.g. "कई दिन" only if the headline implies it, otherwise remove the detail).
    Clearly imagined jokes, exaggerations obviously meant as jokes, Bablu's own life and opinions, and general common knowledge are fine.
 2. LOGIC: a joke or turn must not contradict the facts of the story (e.g. talking about EMIs on a car someone wins for free,
-   or a price rise in a story about a price cut). Rewrite it so the joke still lands and is consistent.
+   or a price rise in a story about a price cut). Two facts may be set against each other only if they really connect
+   (the same money, the same people, a real cause); one fact must never "explain" an unrelated one (e.g. a statewide
+   remittance total of 970 crore a day set against a tea shop having no coin change), and no line may claim what the
+   headlines don't support (e.g. where "most" of some money goes). Rewrite any such line with a different punchline that still lands.
 3. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
 Return exactly {len(scenes)} lines. Change as little as possible; if a line is fine, return it unchanged."""
@@ -262,15 +271,42 @@ Return exactly {len(scenes)} lines. Change as little as possible; if a line is f
         print("   fact check:", ch)
     return reel
 
+RANK_ATTEMPTS = 4
+RANK_WAIT_S = int(os.getenv("RANK_RETRY_WAIT", "300"))   # 5 minutes between attempts
+
+def ranked_topics(today: str, notes: str, have_headlines: bool) -> list:
+    """Never an unscored topic: up to 4 ranking attempts, 5 minutes apart. An empty list means every attempt failed."""
+    if not have_headlines:
+        print("No headlines today, so nothing can be scored.")
+        return []
+    for i in range(1, RANK_ATTEMPTS + 1):
+        try:
+            return rank_topics(today, notes)
+        except Exception as e:
+            print(f"topic ranking attempt {i}/{RANK_ATTEMPTS} failed: {str(e)[:200]}")
+            if i < RANK_ATTEMPTS:
+                print(f"   waiting {RANK_WAIT_S // 60} min before the next attempt")
+                time.sleep(RANK_WAIT_S)
+    return []
+
 def make_script(today: str) -> dict:
-    notes, _ = research(today)
-    ranking = []
-    try:
-        ranking = rank_topics(today, notes)
-    except Exception as e:
-        print("topic ranking failed, the writer will pick:", str(e)[:200])
-    chosen = ranking[0] if ranking else None
+    notes, headlines = research(today)
+    ranking = ranked_topics(today, notes, bool(headlines))
+    source = "ranked"
+    if ranking:
+        topic_bank.update(ranking, today)
+        chosen = ranking[0]
+    else:
+        chosen = topic_bank.pick(today, _history())
+        if not chosen:
+            raise SystemExit("BUILD FAILED: topic ranking failed every attempt and the topic bank has no recent, "
+                             "unused candidate. No reel is made on an unscored topic.")
+        print(f"Ranking was unavailable; using a saved runner-up from {chosen['scored_on']}: {chosen['topic']}")
+        source = "bank"
+        ranking = [chosen]
+        notes += f"\n- {chosen['headline']} (saved topic, headline from {chosen['scored_on']})"
     reel = write_script(today, notes, chosen).model_dump()
+    reel["topic_source"] = source
     try:
         reel = fact_check(reel, notes)
     except Exception as e:

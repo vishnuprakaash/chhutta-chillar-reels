@@ -11,8 +11,10 @@ def body(script_path, video_url):
     claims = "\n".join(f"- {c}" for c in r["factual_claims"]) or "- none"
     rk = r.get("topic_ranking") or []
     ranking = "\n".join(f"| {c['viral_score']} | {_c(c['topic'])} | {c['relatability']}/{c['shareability']}/{c['comedy_potential']}/{c.get('emotion','-')}/{c['strong_ending']}/{c.get('usefulness','-')}/{c.get('conversation','-')}/{c.get('curiosity','-')}/{c['freshness']}/{c['safety']} | {_c(c['reason'])} |" for c in rk) or "| - | ranking unavailable | | |"
+    bank = (f"> **Ranking was unavailable, this is a saved runner-up** (scored on {rk[0].get('scored_on', '?')}).\n\n"
+            if r.get("topic_source") == "bank" and rk else "")
     cap = open(script_path.replace("script.json", "caption.txt"), encoding="utf-8").read()
-    return f"""**Watch the reel:** {video_url}
+    return f"""{bank}**Watch the reel:** {video_url}
 **Cover image:** {video_url.replace("reel.mp4", "cover.jpg")}
 
 **Cover:** {(r.get('cover') or {}).get('headline', '')} / {(r.get('cover') or {}).get('sticker', '')} / {(r.get('cover') or {}).get('punch_line', '')}

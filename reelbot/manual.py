@@ -9,7 +9,10 @@ def main():
     link = os.getenv("IG_LINK", "").strip()
     topic = os.getenv("TOPIC", "").strip()
     hist = topics.load()
-    entry = next((e for e in hist if e["date"] == day), None)
+    entry = next((e for e in hist if e["date"] == day and not e.get("posted")), None)   # only the unposted entry
+    if entry is None and any(e["date"] == day for e in hist):
+        print(f"{day} is already marked posted; nothing to change.")
+        return
     if entry is None:   # posted before the pipeline made one: log it so today's make run skips and the topic never repeats
         entry = {"date": day, "topic": topic or "(posted by hand, topic not given)", "pillar": "", "viral_score": None,
                  "posted": False, "instagram": ""}

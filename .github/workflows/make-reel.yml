@@ -27,7 +27,7 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75   # topic ranking may retry 4 times, 5 minutes apart
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,12 +53,13 @@ jobs:
           SCHEDULED: ${{ github.event.inputs.scheduled }}
         run: python -m reelbot.make
 
-      - name: Save history and character sheets
+      - name: Save history, topic bank and character sheets
         run: |
           [ -d out ] || exit 0
           git config user.name "chhutta-chillar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json TOPICS.md assets/
+          if [ -f data/topic_bank.json ]; then git add data/topic_bank.json; fi
           git diff --cached --quiet || git commit -m "Reel history and assets update"
           git fetch -q origin main && git rebase -q origin/main
           git push
