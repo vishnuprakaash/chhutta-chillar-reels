@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-18 | राशन कार्ड पर मुफ़्त तेल-नमक और किराना दुकान की उधारी का गणित | Mehngai and pocket | 8.66 | no |  |
 | 2026-12-17 | आधार ऐप से घर बैठे मोबाइल नंबर और पता बदलने की सुविधा और साइबर कैफ़े की लाइन | Phone and fraud | 8.9 | no |  |
 | 2026-12-16 | SBI ब्याज दरें बढ़ने से लोन की EMI और अवधि में चुपचाप इज़ाफ़ा | Other live issue | 8.62 | yes | Posted by hand |
 | 2026-12-15 | प्याज-लहसुन के दाम बढ़ते ही दाल से तड़का ग़ायब और खुदरा महंगाई 25 महीने के शिखर पर। | Mehngai and pocket | 8.7 | yes | Posted by hand |
