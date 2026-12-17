@@ -69,7 +69,7 @@ def main():
             print("Telegram: already sent on an earlier run, not sending again")
         elif os.getenv("TG_BOT_KEY"):
             try:
-                telegram.send_reel(f"{d}/reel.mp4", caption, f"{d}/cover.jpg")
+                telegram.send_reel(f"{d}/reel.mp4", telegram.preview_caption(caption, f"{d}/script.json"), f"{d}/cover.jpg")
                 notes.append("Sent to Telegram.")
                 print("Telegram: sent")
             except Exception as e:

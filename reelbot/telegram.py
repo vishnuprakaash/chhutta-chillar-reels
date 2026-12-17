@@ -23,6 +23,17 @@ def send_cover(cover_path):
     with open(cover_path, "rb") as f:
         return _call("sendPhoto", data={"chat_id": chat_id()}, files={"photo": ("cover.jpg", f, "image/jpeg")}).get("message_id")
 
+BANK_NOTE = "Ranking was unavailable, this is a saved runner-up.\n\n"
+
+def preview_caption(caption, script_path):
+    """Telegram copy of the caption, marked when the topic came from the fallback bank (Instagram's caption is unchanged)."""
+    try:
+        import json
+        bank = json.load(open(script_path, encoding="utf-8")).get("topic_source") == "bank"
+    except Exception:
+        bank = False
+    return BANK_NOTE + caption if bank else caption
+
 def send_reel(video_path, caption, cover_path=None):
     """Cover image first (if there is one), then the video with the caption."""
     if cover_path and os.path.exists(cover_path):
@@ -43,7 +54,7 @@ if __name__ == "__main__":  # python -m reelbot.telegram  (REEL_TAG=YYYY-MM-DD r
                         "--pattern", "caption.txt", "--pattern", "script.json"], check=True)
         subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "cover.jpg"])  # older reels have none
         prepare_for_instagram(d)
-        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", open(f"{d}/caption.txt", encoding="utf-8").read(), f"{d}/cover.jpg"))
+        print("Sent reel", tag, "as message", send_reel(f"{d}/reel.mp4", preview_caption(open(f"{d}/caption.txt", encoding="utf-8").read(), f"{d}/script.json"), f"{d}/cover.jpg"))
     else:
         cid = chat_id()
         _call("sendMessage", data={"chat_id": cid, "text": "Chhutta Chillar bot connected. Daily reels will arrive here at 7:30 AM."})

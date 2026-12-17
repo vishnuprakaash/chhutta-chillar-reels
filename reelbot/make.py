@@ -46,10 +46,12 @@ def main():
 
     caption = caption_for(reel)
     (out / "caption.txt").write_text(caption, encoding="utf-8")
-    hist = [e for e in topics.load() if e["date"] != today]   # a re-run replaces the day's entry
+    # a re-run replaces the day's unposted entry; a posted entry for the date always stays in the used-topics log
+    hist = [e for e in topics.load() if e["date"] != today or e.get("posted")]
     rk = reel.get("topic_ranking") or []
     hist.append({"date": today, "topic": reel["topic"], "pillar": reel["pillar"],
                  "viral_score": rk[0]["viral_score"] if rk else None, "posted": False, "instagram": "",
+                 **({"note": "Saved runner-up (ranking unavailable)"} if reel.get("topic_source") == "bank" else {}),
                  "cover_layout": reel.get("cover_used", {}).get("layout"), "cover_face": reel.get("cover_used", {}).get("face")})
     topics.save(hist[-365:])
     print("Done:", mp4, f"{timings[-1][1]:.1f}s")
