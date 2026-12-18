@@ -42,15 +42,24 @@ class Cover(BaseModel):
     co_star_face: Expression = Field(description="The co-star's face, contrasting with the main face (e.g. smug vs angry).")
     prop: Prop = Field(description="One prop held next to the character that fits the story.")
 
+class StoryPlan(BaseModel):
+    who: str = Field(description="Who it happened to, as the news reports it (place, bank or institution, names as the news gives them; keep identity secret in sensitive cases).")
+    what_happened: str = Field(description="What happened, in plain words, as reported.")
+    who_decided_or_paid: str = Field(description="Who did, decided or paid it (e.g. 'a consumer court ordered the bank to pay', not 'the bank gave it'), and what each number is (whose money, for what, per what).")
+    why_it_matters: str = Field(description="Why it matters to an ordinary viewer.")
+    takeaway: str = Field(description="The one practical takeaway.")
+    closing_question: str = Field(description="The rhetorical closing question, in Devanagari.")
+
 class Reel(BaseModel):
     topic: str
     pillar: Literal["Mehngai and pocket", "Phone and fraud", "Jobs and exams", "System and roads", "Show-off and shaadi", "Other live issue"]
     why_today: str = Field(description="One sentence on the news hook and why it is live today.")
     factual_claims: List[str] = Field(description="Every factual claim the script relies on, each with the source it came from.")
     risk_notes: str = Field(description="Anything a human reviewer should double-check (named public figures, court cases, sensitive groups). Write 'none' if nothing.")
+    story_plan: StoryPlan = Field(description="Fill this BEFORE writing the scenes (Rule A, clarity). The narration says each part out loud, in this order.")
     scenes: List[Scene] = Field(description="6 to 10 scenes that, read in order, form ONE continuous spoken story. Do NOT include the sign-off; it is added automatically.")
-    caption_hi: str = Field(description="One-line Hindi hook for the Instagram caption, in Devanagari.")
-    caption_en: str = Field(description="English gloss of the hook.")
+    caption_hi: str = Field(description="The Instagram caption in Devanagari, three short lines separated by newlines: (1) what happened, stating who, who decided or paid, and what each number is, accurately; (2) the takeaway; (3) the closing question.")
+    caption_en: str = Field(description="English meaning of the caption, same three lines.")
     emotion: Literal["humour", "surprise", "nostalgia", "happiness", "inspiration"] = Field(description="The ONE clear emotion this reel triggers.")
     takeaway: str = Field(description="The one practical takeaway woven into the story (a money-saving tip, important info, something worth knowing), in English, as it appears in the script.")
     curiosity_fact: str = Field(description="The one 'most people don't know this' fact or real reason behind something used in the story, in English, with its source headline. Must be true and from the headlines or common knowledge.")
@@ -108,7 +117,7 @@ class TopicScore(BaseModel):
     comedy_potential: int = Field(description="1-10: how much absurdity Bablu's deadpan can find in it.")
     strong_ending: int = Field(description="1-10: strength of the ending it allows: a quiet harsh truth or turn that lands and makes people rewatch or share.")
     freshness: int = Field(description="1-10: talked about today, not already done to death, and not a repeat of a recent reel.")
-    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, named private people, court-pending cases or party fights.")
+    safety: int = Field(description="1-10: 10 = no guardrail risk; low if it involves victims, deaths, communal angles, identifying victims, minors or people in sexual-offence, health or private matters, court-pending cases or party fights.")
     hook_idea: str = Field(description="A possible opening line in Hindi (Devanagari) that would stop the scroll.")
     reason: str = Field(description="One sentence on why it would or wouldn't travel.")
 
@@ -182,6 +191,14 @@ USED TOPICS (do not repeat or closely resemble any of these; avoid the same pill
 {chr(10).join(recent) or 'none yet'}
 
 {chosen_block}
+STORY PLAN (Rule A, clarity): before writing any scene, fill `story_plan`: who it happened to, what happened, who did, decided or paid it
+and what each number is, why it matters, the takeaway, the closing question. The narration then says each part out loud, in that order,
+so a viewer who never saw the news understands the story. Use plain words so no number or claim can be misread (say whose money, for what,
+and who decided: "a court ordered the bank to pay", never "the bank gave it"). No headline-only hooks and no unexplained context.
+Bablu's general gripes must sound like his opinion and never replace a missing fact.
+QUOTING REAL NEWS (Rule B): quote the real instance as reported (the place, the bank or institution, the court, the amounts, and names as
+the news gives them) when that makes the story clearer. Exception: keep identity secret for victims, minors, sexual offences, health or
+private matters, and anyone the news itself leaves unnamed. The joke stays on the system, never on a private person.
 HOW TO WRITE IT (most important): first write the whole thing in your head as ONE continuous story that Bablu tells a regular customer across his counter,
 with a clear flow of meaning from start to end: hook, what happened, how it got more absurd, then the quiet harsh turn.
 Every sentence must follow from the one before it, using natural spoken connectors (फिर, तो, इसी बीच, और सुनिए, खैर...).
@@ -191,6 +208,7 @@ one flowing paragraph. Cast members speak only when Bablu has just set them up (
 and Bablu's next line picks up right after their quote. Keep cast lines to one short sentence, and use at most two cast members.
 THE HOOK: scene 1 is the hook, the first 3 seconds that decide whether people keep watching. Open mid-thought with a surprising,
 specific, slightly absurd statement or question about today's topic (a number, a contradiction, a confession by Bablu), never a greeting,
+never a teaser that sounds like something else: the hook states the real situation accurately,
 never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
 directly from it, so the flow is never broken. Keep the hook under 12 words.
 SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuous story, hook and sign-off stay exactly as above):
@@ -200,7 +218,8 @@ SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuo
 - Conversation starter: the LAST scene ends on a rhetorical line that invites people to answer, like "आपके साथ भी हुआ है ना?" or "आप किसकी तरफ हो?". Never "comment karo", "like", "share" or "follow". Copy it into `conversation_line`. The sign-off is added after it automatically.
 - Simplicity: plain language, one clear message, short and engaging.
 COVER: also fill `cover`, the click-bait cover for the Instagram grid: a layout, a short shocking headline with one highlighted word, a big sticker (a number or amount works best),
-a punch line, whose face and which expression (and a contrasting co-star for versus), and one prop. Previous covers: {recent_covers}. True to the reel, no real person's name, no false claim, no follow/like ask.
+a punch line, whose face and which expression (and a contrasting co-star for versus), and one prop. Previous covers: {recent_covers}. True to the reel, no real person's likeness, no name the reel keeps secret (Rule B), no false claim, no follow/like ask.
+CAPTION: `caption_hi` follows the same shape as the story: what happened (who, who decided or paid, what each number is), the takeaway, the closing question.
 Total spoken length 45 to 65 seconds (about 110 to 160 Hindi words), before the sign-off.
 Write the way people in North Indian towns actually talk, not newspaper Hindi or shuddh Hindi.
 Before answering, read all the lines in order as one piece; if any line does not follow from the previous one, rewrite it.
@@ -208,6 +227,8 @@ LOGIC CHECK: the satire may set two facts against each other only if they really
 Never make one fact "explain" an unrelated one (the mistake to avoid: a statewide remittance total of 970 crore a day set against a tea shop
 having no coin change), and never state a claim the headlines don't support (for example where "most" of some money goes).
 If a punchline needs such a stretch, write a different punchline.
+CLARITY CHECK (last step): reread the whole script and the caption as a stranger who never saw the news. Rewrite anything they could
+misread: an unexplained number, a missing "who decided or paid", a hook that sounds like a different story, a gripe that stands in for a fact.
 NEUTRALITY: on faith or any other sensitive topic, laugh at the situation, never at either camp, and never take the side of the critics
 or the defenders in the comments.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_HI}") is added automatically after your scenes."""
@@ -225,6 +246,8 @@ class CheckedLine(BaseModel):
 
 class FactCheck(BaseModel):
     lines: List[CheckedLine] = Field(description="Exactly one entry per input scene, same order.")
+    caption_hi: str = Field(description="The Instagram caption, unchanged if clear and true, otherwise rewritten (same three-line shape).")
+    caption_en: str = Field(description="English meaning of the (possibly rewritten) caption.")
     changes: List[str] = Field(description="One short English note per change: what was wrong and what it became. Empty list if nothing changed.")
 
 def fact_check(reel: dict, research_notes: str) -> dict:
@@ -234,12 +257,14 @@ def fact_check(reel: dict, research_notes: str) -> dict:
     scenes = reel["scenes"]
     listing = "\n".join(f"{i+1}. [{s['speaker']}] {s['line_hi']}  (sticker: {s.get('on_screen_text') or '-'})  // {s['line_en']}"
                         for i, s in enumerate(scenes))
-    prompt = f"""You are the fact and logic checker for a Hindi satire reel. The writer may only use facts stated in the headlines below.
+    prompt = f"""You are the fact, logic and clarity checker for a Hindi satire reel. The writer may only use facts stated in the headlines below.
 
 HEADLINES (the only source of facts):
 {research_notes}
 
 TOPIC: {reel['topic']}
+STORY PLAN: {json.dumps(reel.get('story_plan', {}), ensure_ascii=False)}
+CAPTION: {reel.get('caption_hi', '')}  // {reel.get('caption_en', '')}
 SCRIPT ({len(scenes)} scenes, in order):
 {listing}
 
@@ -252,9 +277,14 @@ Check every line and sticker:
    (the same money, the same people, a real cause); one fact must never "explain" an unrelated one (e.g. a statewide
    remittance total of 970 crore a day set against a tea shop having no coin change), and no line may claim what the
    headlines don't support (e.g. where "most" of some money goes). Rewrite any such line with a different punchline that still lands.
-3. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
+3. CLARITY CHECK: reread the script and the caption as a stranger who never saw the news. They must be able to tell who it happened
+   to, what happened, who did, decided or paid it (e.g. "a court ordered the bank to pay", not "the bank gave it"), what each number is,
+   and why it matters. Rewrite anything they could misread: an unexplained number, a missing actor, a hook that is a teaser sounding like
+   a different story, or a general gripe standing in for a missing fact. Real places, banks, courts, amounts and names as the news reports
+   them are fine; names of victims, minors, people in sexual-offence, health or private matters, or anyone the news leaves unnamed are not.
+4. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
-Return exactly {len(scenes)} lines. Change as little as possible; if a line is fine, return it unchanged."""
+Return exactly {len(scenes)} lines and the caption. Change as little as possible; if a line is fine, return it unchanged."""
     r = retry(lambda: client().models.generate_content(
         model=TEXT_MODEL, contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=FactCheck, temperature=0.2)),
@@ -266,6 +296,8 @@ Return exactly {len(scenes)} lines. Change as little as possible; if a line is f
         return reel
     for s, c in zip(scenes, fc.lines):
         s["line_hi"], s["line_en"], s["on_screen_text"] = c.line_hi, c.line_en, c.on_screen_text
+    if fc.caption_hi.strip():
+        reel["caption_hi"], reel["caption_en"] = fc.caption_hi, fc.caption_en
     reel["fact_check"] = fc.changes or ["No changes needed."]
     for ch in fc.changes:
         print("   fact check:", ch)

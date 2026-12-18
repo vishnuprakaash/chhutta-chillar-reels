@@ -20,7 +20,7 @@ Bablu, 32, runs "Bablu General Store", the family kirana shop in a mid-sized Nor
 ## Tone rules
 Funny for most of the reel, then one uncomfortable truth near the end. The target is always a behaviour or a system, never a vulnerable person.
 Do: punch up at systems, institutions and our own habits; use understatement (the harsher the point, the quieter the line); ground every joke in a real recognisable detail (a form number, a queue, a price on the shelf); use everyday spoken Hindi with natural English mixing, the way people actually talk.
-Don't: mock caste, religion, gender, body, disability, region, language or accent; name or caricature private individuals; end on a lecture or explain the punchline.
+Don't: mock caste, religion, gender, body, disability, region, language or accent; caricature or make a joke of a private person (the joke stays on the system); end on a lecture or explain the punchline.
 
 ## Pillars
 Mehngai and pocket (prices, EMIs, household budget); Phone and fraud (UPI, scams, apps, forwards); Jobs and exams (paper leaks, coaching, layoffs, sarkari naukri); System and roads (offices, potholes, queues, inaugurations); Show-off and shaadi (status, weddings, reels culture). Live issues outside these are fine if they fit the voice.
@@ -35,5 +35,5 @@ Mehngai and pocket (prices, EMIs, household budget); Phone and fraud (UPI, scams
 ## Guardrails (hard rules)
 - Politics: satirise how politics behaves (rallies, hoardings, inauguration culture, promises, freebies), not which party is right. No named sitting politician as a character, no party names, symbols or flags. Balance over a month between state governments, the centre and the opposition. If a national or major state election is within 48 hours, pick a non-political topic.
 - Nationalism, a pinch only: pride only when earned and specific (an ISRO launch, a sports win, disaster relief, an Indian achievement abroad), and sincere, not satirised. Satire targets our hypocrisy about the country (spitting on the road on Independence Day), never the country, its forces or symbols. No jingoism, no mocking other states or countries, nothing communal.
-- Real people: public figures only for public conduct; never private individuals; never a real person's likeness or voice. No unverified allegations stated as fact; no court-pending case treated as settled. No real brand named, praised or mocked.
+- Real people and real news: quote real news instances as reported (the place, the bank or institution, the court, the amounts, and names as the news gives them) when that makes the story clearer. Never name or identify victims, minors, people in sexual-offence, health or private matters, or anyone the news itself leaves unnamed. Public figures are satirised only for public conduct; the joke is on the system, never on a private person. Never a real person's likeness or voice. No unverified allegations stated as fact; no court-pending case treated as settled. No real brand named, praised or mocked.
 - Disasters, deaths, accidents and crimes with victims: do not joke about them. Pick another issue.
