@@ -1,10 +1,21 @@
 """Send each reel (video + caption) to Vishnu's private Telegram bot chat. Free Telegram Bot API."""
-import os, requests
+import os, time, requests
 
 API = "https://api.telegram.org/bot{key}/{method}"
 
-def _call(method, **kw):
-    r = requests.post(API.format(key=os.environ["TG_BOT_KEY"], method=method), timeout=300, **kw)
+def _call(method, tries=5, **kw):
+    """Retries dropped connections (a big video upload can get 'Connection reset by peer'), rewinding any file first."""
+    for n in range(tries):
+        try:
+            for f in (kw.get("files") or {}).values():
+                f[1].seek(0)
+            r = requests.post(API.format(key=os.environ["TG_BOT_KEY"], method=method), timeout=300, **kw)
+            break
+        except (requests.ConnectionError, requests.Timeout) as e:
+            if n == tries - 1:
+                raise
+            print(f"Telegram {method}: {e}; retrying in {10 * (n + 1)} s")
+            time.sleep(10 * (n + 1))
     j = r.json()
     if not j.get("ok"):
         raise RuntimeError(f"Telegram {method} failed: {j.get('description')}")
