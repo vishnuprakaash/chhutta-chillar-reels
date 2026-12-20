@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-21 | वंदे भारत के प्रीमियम खाने में रबर बैंड और पैंट्री का रवैया | System and roads | 8.48 | no |  |
 | 2026-12-20 | 10 रुपये के प्लास्टिक नोट का वायरल दावा और गल्ले में टेप लगे फटे नोटों का सच | Phone and fraud | 8.52 | no |  |
 | 2026-12-19 | फ़र्ज़ी कॉल सेंटर से नौकरी का झांसा और रजिस्ट्रेशन फ़ीस के नाम पर युवाओं से ठगी | Jobs and exams | 8.7 | no |  |
 | 2026-12-18 | राशन कार्ड पर मुफ़्त तेल-नमक और किराना दुकान की उधारी का गणित | Mehngai and pocket | 8.66 | no |  |
