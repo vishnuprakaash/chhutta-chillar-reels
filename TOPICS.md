@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-24 | 8 महीने में 19.45 लाख UPI फ्रॉड के मामले और ठगी के पैसे वापस पाने का सच | Phone and fraud | 8.7 | no |  |
 | 2026-12-23 | सड़क के खुले गड्ढे में डिलीवरी बॉय के गिरने और सीवर में फोन तलाशने की बेबसी | System and roads | 8.48 | no |  |
 | 2026-12-22 | फ़्री ट्रायल और चुपके से कटने वाले सब्सक्रिप्शन ट्रैप की संसद में गूंज | Phone and fraud | 8.9 | no |  |
 | 2026-12-21 | वंदे भारत के प्रीमियम खाने में रबर बैंड और पैंट्री का रवैया | System and roads | 8.48 | no |  |

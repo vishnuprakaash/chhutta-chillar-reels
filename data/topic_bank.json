@@ -95,25 +95,6 @@
   "scored_on": "2026-12-21"
  },
  {
-  "topic": "बैंक से 92 करोड़ की डिजिटल सेंधमारी और आम खाते पर मिनिमम बैलेंस का जुर्माना",
-  "headline": "बैंक ऑफ महाराष्ट्र पर साइबर अटैक, BCCI समेत कई कॉर्पोरेट खातों से उड़ाए 92 करोड़ - AajTak",
-  "pillar": "Phone and fraud",
-  "relatability": 8,
-  "emotion": 8,
-  "usefulness": 7,
-  "conversation": 8,
-  "curiosity": 8,
-  "shareability": 8,
-  "comedy_potential": 8,
-  "strong_ending": 9,
-  "freshness": 9,
-  "safety": 9,
-  "hook_idea": "बैंक से 92 करोड़ उड़ गए, और यहाँ मेरा 500 रुपये कम होने पर चार्ज कट गया।",
-  "reason": "Hits the relatable paradox between high-level cyber security lapses and harsh penalty rules for small account holders.",
-  "viral_score": 8.12,
-  "scored_on": "2026-12-20"
- },
- {
   "topic": "57 बैंकों से 92 करोड़ की साइबर चोरी बनाम आम आदमी के 500 रुपये पर 4 OTP",
   "headline": "एक्सप्लेनर: 4 दिन, 57 बैंक और ₹92.54 करोड़ का साइबर डाका, बैंक ऑफ महाराष्ट्र के सिस्टम में कैसे लगी सेंध? - Amar Ujala",
   "pillar": "Phone and fraud",
@@ -226,5 +207,24 @@
   "reason": "युवाओं में बाइक के भौकाल और ईएमआई कल्चर पर तीखी बहस और टैगिंग देखने को मिलेगी।",
   "viral_score": 7.88,
   "scored_on": "2026-12-21"
+ },
+ {
+  "topic": "सरकारी योजना का बधाई संदेश आ गया पर बैंक खाते में फूटी कौड़ी नहीं",
+  "headline": "यूपी: सीएम कमल योजना का आया ये मैसेज, खाते में नहीं आई रकम तो परेशान न हों; जानें कब तक आएगी पहली किस्त - Amar Ujala",
+  "pillar": "Mehngai and pocket",
+  "relatability": 8,
+  "emotion": 8,
+  "usefulness": 7,
+  "conversation": 8,
+  "curiosity": 7,
+  "shareability": 8,
+  "comedy_potential": 8,
+  "strong_ending": 8,
+  "freshness": 8,
+  "safety": 9,
+  "hook_idea": "सरकारी मैसेज आ गया कि बधाई हो, पर बैंक बैलेंस आज भी शून्य है।",
+  "reason": "Captures the classic gap between government SMS updates and actual bank credit, highly relatable across welfare scheme beneficiaries.",
+  "viral_score": 7.82,
+  "scored_on": "2026-12-24"
  }
 ]
