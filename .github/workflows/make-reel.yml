@@ -51,6 +51,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REEL_DATE: ${{ github.event.inputs.date }}
           SCHEDULED: ${{ github.event.inputs.scheduled }}
+          PYTHONUNBUFFERED: "1"   # show progress live, so a stuck step is visible in the log
         run: python -m reelbot.make
 
       - name: Save history, topic bank and character sheets
