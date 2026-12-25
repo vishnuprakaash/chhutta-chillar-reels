@@ -52,7 +52,8 @@ def main():
     hist.append({"date": today, "topic": reel["topic"], "pillar": reel["pillar"],
                  "viral_score": rk[0]["viral_score"] if rk else None, "posted": False, "instagram": "",
                  **({"note": "Saved runner-up (ranking unavailable)"} if reel.get("topic_source") == "bank" else {}),
-                 "cover_layout": reel.get("cover_used", {}).get("layout"), "cover_face": reel.get("cover_used", {}).get("face")})
+                 "cover_layout": reel.get("cover_used", {}).get("layout"), "cover_face": reel.get("cover_used", {}).get("face"),
+                 "lines": [[sc["speaker"], sc["line_hi"]] for sc in reel["scenes"][:-1]]})  # so the next scripts don't repeat bits
     topics.save(hist[-365:])
     print("Done:", mp4, f"{timings[-1][1]:.1f}s")
 
