@@ -10,6 +10,11 @@ IG_ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "h
           "-pix_fmt", "yuv420p", "-r", "30", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
           "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart"]
 
+def release_missing(tag):
+    """True only when GitHub says the reel's release is gone (cleanup deletes unposted media after 7 days)."""
+    r = subprocess.run(["gh", "release", "view", f"reel-{tag}"], capture_output=True, text=True)
+    return r.returncode != 0 and "release not found" in r.stderr.lower()
+
 def prepare_for_instagram(d):
     """Re-encode to Instagram's Reel spec (128k stereo audio, 2 s keyframes) and add the watermark if missing."""
     from .config import WATERMARK
@@ -46,12 +51,22 @@ def main():
             print(f"{tag} is already marked posted (posted by hand?); closing without posting.")
             gh("issue", "close", str(iss["number"]), "--comment", "Already marked posted, so it was not auto-posted.")
             continue
-        d = tempfile.mkdtemp()
-        gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
-           "--pattern", "script.json")
-        subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "cover.jpg"])  # older reels have none
-        caption = open(f"{d}/caption.txt", encoding="utf-8").read()
-        prepare_for_instagram(d)
+        if release_missing(tag):
+            print(f"{tag}: the reel's files were already cleaned up; closing without posting.")
+            gh("issue", "close", str(iss["number"]), "--comment",
+               "This reel was never posted to Instagram and its files have been cleaned up, so it left the queue.")
+            continue
+        try:
+            d = tempfile.mkdtemp()
+            gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
+               "--pattern", "script.json")
+            subprocess.run(["gh", "release", "download", f"reel-{tag}", "--dir", d, "--pattern", "cover.jpg"])  # older reels have none
+            caption = open(f"{d}/caption.txt", encoding="utf-8").read()
+            prepare_for_instagram(d)
+        except Exception as e:
+            print(f"{tag}: could not prepare the reel: {e}")
+            failed.append(e)             # one broken reel never blocks the others
+            continue
         print(f"Posting {tag}...")
         notes, ig_error = [], None
         try:
