@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-28 | सोने-चांदी के दामों में साल के अंत में भारी गिरावट और आम परिवार की गणित | Mehngai and pocket | 8.44 | no |  |
 | 2026-12-27 | UPI पेमेंट फेल होने पर बैंक देगा 100 रुपये रोज़ का हर्जाना, T+1 दिन में रिफंड का नया नियम | Phone and fraud | 9.44 | no |  |
 | 2026-12-26 | बिजली बिल बकायेदारों का ब्याज 100% माफ़ और ईमानदार ग्राहकों की बेबसी | System and roads | 8.88 | no |  |
 | 2026-12-25 | 1 जनवरी से ऑनलाइन शॉपिंग में फर्जी डिस्काउंट और बढ़े हुए MRP पर सख्ती के नए नियम | Mehngai and pocket | 8.66 | no |  |
