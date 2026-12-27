@@ -20,7 +20,7 @@ class OnScreen(BaseModel):
     expression: Expression
 
 class Scene(BaseModel):
-    speaker: Speaker = Field(description="Who speaks this line. Mostly Bablu; cast only for short quoted one-liners.")
+    speaker: Speaker = Field(description="Who speaks this line. Mostly Bablu; cast only for short quoted one-liners. A cast line holds only that character's own words, never narration about them.")
     line_hi: str = Field(description="The spoken line in everyday spoken Hindi, in Devanagari script, natural English words allowed (write them in Devanagari or Latin as people type them). May contain <short pause> before a punchline. No stage directions.")
     line_en: str = Field(description="Plain English meaning of the line.")
     location: Location = Field(description="Where the shot happens. shop = Bablu's kirana counter (his home base). phone_chat = a family WhatsApp-style chat on a phone (use for forwards, scam messages); video_call = a call with someone abroad.")
@@ -173,6 +173,7 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
 def write_script(today: str, research_notes: str, chosen: dict) -> Reel:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-120:]]
+    recent_lines = "\n".join(f"{h['date']}: " + " ".join(l for _, l in h["lines"]) for h in _history()[-4:] if h.get("lines")) or "none"
     recent_covers = "; ".join(f"{h['date']} {h.get('cover_layout', '?')}/{h.get('cover_face', '?')}" for h in _history()[-3:]) or "none"
     chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                     f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
@@ -206,6 +207,11 @@ No standalone one-liners, no jumping between unrelated jokes, no list of observa
 Then cut that story into scenes at natural pauses. Consecutive Bablu lines are recorded as ONE continuous take, so together they must read as
 one flowing paragraph. Cast members speak only when Bablu has just set them up (for example "तो पापा बोले..." followed by Papa's line),
 and Bablu's next line picks up right after their quote. Keep cast lines to one short sentence, and use at most two cast members.
+A cast line is ONLY that character's own spoken words, because it is voiced in their own voice: never "पापा चश्मा उतारकर बोले, ..." inside
+Papa's line (that makes Papa narrate himself). Any set-up or gesture goes at the end of Bablu's line before it.
+NO REPEATED BITS: the last few reels are below. Do not reuse their gestures, mannerisms, set-ups or jokes (for example Papa taking off his
+glasses again); give each character a fresh, specific reaction that fits today's story.
+{recent_lines}
 THE HOOK: scene 1 is the hook, the first 3 seconds that decide whether people keep watching. Open mid-thought with a surprising,
 specific, slightly absurd statement or question about today's topic (a number, a contradiction, a confession by Bablu), never a greeting,
 never a teaser that sounds like something else: the hook states the real situation accurately,
@@ -282,7 +288,10 @@ Check every line and sticker:
    and why it matters. Rewrite anything they could misread: an unexplained number, a missing actor, a hook that is a teaser sounding like
    a different story, or a general gripe standing in for a missing fact. Real places, banks, courts, amounts and names as the news reports
    them are fine; names of victims, minors, people in sexual-offence, health or private matters, or anyone the news leaves unnamed are not.
-4. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
+4. CAST LINES: a line whose speaker is not Bablu must hold only that character's own words, since it is voiced by them. If it narrates
+   them ("पापा चश्मा उतारकर बोले, ..."), keep only the quoted words in that line and move the set-up to the end of the Bablu line before it
+   (if there is no Bablu line before it, drop the set-up).
+5. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
 Return exactly {len(scenes)} lines and the caption. Change as little as possible; if a line is fine, return it unchanged."""
     r = retry(lambda: client().models.generate_content(
