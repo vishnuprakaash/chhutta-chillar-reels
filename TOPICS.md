@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-29 | 2027 के कैलेंडर में 1 दिन की छुट्टी लेकर 6 दिन का वेकेशन बनाने का वायरल हॉलिडे हैक | Other live issue | 8.94 | no |  |
 | 2026-12-28 | सोने-चांदी के दामों में साल के अंत में भारी गिरावट और आम परिवार की गणित | Mehngai and pocket | 8.44 | no |  |
 | 2026-12-27 | UPI पेमेंट फेल होने पर बैंक देगा 100 रुपये रोज़ का हर्जाना, T+1 दिन में रिफंड का नया नियम | Phone and fraud | 9.44 | no |  |
 | 2026-12-26 | बिजली बिल बकायेदारों का ब्याज 100% माफ़ और ईमानदार ग्राहकों की बेबसी | System and roads | 8.88 | no |  |
