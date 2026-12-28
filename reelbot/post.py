@@ -31,6 +31,13 @@ def prepare_for_instagram(d):
     os.replace(f"{d}/wm.mp4", f"{d}/reel.mp4")
     print("Prepared for Instagram" + (" (watermark added)" if WATERMARK and not done else ""))
 
+def instagram_connected():
+    return bool(os.getenv("IG_USER_ID", "").strip() and os.getenv("IG_ACCESS_TOKEN", "").strip())
+
+def sent_to_telegram(number):
+    return "Sent to Telegram." in gh("issue", "view", str(number), "--json", "comments",
+                                     "--jq", "[.comments[].body] | join(\"\\n\")")
+
 def main():
     now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata"))
     if os.getenv("GITHUB_EVENT_NAME") == "issues" and (now.hour, now.minute) < (7, 30):
@@ -42,7 +49,9 @@ def main():
         print("Nothing approved to post.")
         return
     failed = []
-    for iss in sorted(issues, key=lambda x: x["number"]):
+    ig_ready = instagram_connected()
+    # newest first, so today's reel never waits behind older ones still queued for Instagram
+    for iss in sorted(issues, key=lambda x: x["number"], reverse=True):
         tag = iss["title"].split()[-1]          # "Reel for 2026-12-12" -> 2026-12-12
         if tag > now.date().isoformat():
             print(f"{tag} is made ahead of time; it posts on its own day.")
@@ -56,6 +65,10 @@ def main():
             gh("issue", "close", str(iss["number"]), "--comment",
                "This reel was never posted to Instagram and its files have been cleaned up, so it left the queue.")
             continue
+        sent_before = sent_to_telegram(iss["number"])
+        if not ig_ready and sent_before:
+            print(f"{tag}: already on Telegram, waiting for Instagram to be connected.")
+            continue                     # nothing to do yet, so don't spend a minute re-encoding it
         try:
             d = tempfile.mkdtemp()
             gh("release", "download", f"reel-{tag}", "--dir", d, "--pattern", "reel.mp4", "--pattern", "caption.txt",
@@ -70,6 +83,8 @@ def main():
         print(f"Posting {tag}...")
         notes, ig_error = [], None
         try:
+            if not ig_ready:
+                raise RuntimeError("Instagram is not connected yet (IG_USER_ID / IG_ACCESS_TOKEN secrets are empty)")
             thumb = json.load(open(f"{d}/script.json", encoding="utf-8")).get("thumb_offset_ms")   # the cover frame at the end
             media_id, link = post_reel(f"{d}/reel.mp4", caption, thumb_offset=thumb)
             notes.append(f"Posted to Instagram: {link}")
@@ -78,8 +93,6 @@ def main():
         except Exception as e:
             ig_error = e
             notes.append(f"Instagram post failed: {e}")
-        sent_before = "Sent to Telegram." in gh("issue", "view", str(iss["number"]), "--json", "comments",
-                                                 "--jq", "[.comments[].body] | join(\"\\n\")")
         if sent_before:
             print("Telegram: already sent on an earlier run, not sending again")
         elif os.getenv("TG_BOT_KEY"):
