@@ -48,6 +48,7 @@ class StoryPlan(BaseModel):
     who_decided_or_paid: str = Field(description="Who did, decided or paid it (e.g. 'a consumer court ordered the bank to pay', not 'the bank gave it'), and what each number is (whose money, for what, per what).")
     why_it_matters: str = Field(description="Why it matters to an ordinary viewer.")
     takeaway: str = Field(description="The one practical takeaway.")
+    helps_whom: str = Field(description="The specific people the takeaway would genuinely help, in English (e.g. 'people paying an EMI', 'parents of exam students'). Empty string if it isn't really useful to anyone specific; never force it.")
     closing_question: str = Field(description="The rhetorical closing question, in Devanagari.")
 
 class Reel(BaseModel):
@@ -63,6 +64,7 @@ class Reel(BaseModel):
     emotion: Literal["humour", "surprise", "nostalgia", "happiness", "inspiration"] = Field(description="The ONE clear emotion this reel triggers.")
     takeaway: str = Field(description="The one practical takeaway woven into the story (a money-saving tip, important info, something worth knowing), in English, as it appears in the script.")
     curiosity_fact: str = Field(description="The one 'most people don't know this' fact or real reason behind something used in the story, in English, with its source headline. Must be true and from the headlines or common knowledge.")
+    pass_on_line: str = Field(description="The implicit pass-it-on line, copied exactly from the scenes (just before the conversation line), in Devanagari. Empty string if story_plan.helps_whom is empty.")
     conversation_line: str = Field(description="The rhetorical conversation-starter line, copied from the LAST scene (just before the sign-off), in Devanagari.")
     cover: Cover = Field(description="The click-bait cover image for the Instagram grid.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
@@ -174,6 +176,7 @@ def write_script(today: str, research_notes: str, chosen: dict) -> Reel:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     recent = [f"{h['date']}: {h['topic']} ({h['pillar']})" for h in _history()[-120:]]
     recent_covers = "; ".join(f"{h['date']} {h.get('cover_layout', '?')}/{h.get('cover_face', '?')}" for h in _history()[-3:]) or "none"
+    recent_pass_on = " / ".join(h["pass_on_line"] for h in _history()[-14:] if h.get("pass_on_line")) or "none"
     chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                     f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
                     f"A possible hook to improve on: {chosen['hook_idea']}")
@@ -192,7 +195,7 @@ USED TOPICS (do not repeat or closely resemble any of these; avoid the same pill
 
 {chosen_block}
 STORY PLAN (Rule A, clarity): before writing any scene, fill `story_plan`: who it happened to, what happened, who did, decided or paid it
-and what each number is, why it matters, the takeaway, the closing question. The narration then says each part out loud, in that order,
+and what each number is, why it matters, the takeaway, who it helps (if anyone), the closing question. The narration then says each part out loud, in that order,
 so a viewer who never saw the news understands the story. Use plain words so no number or claim can be misread (say whose money, for what,
 and who decided: "a court ordered the bank to pay", never "the bank gave it"). No headline-only hooks and no unexplained context.
 Bablu's general gripes must sound like his opinion and never replace a missing fact.
@@ -215,6 +218,12 @@ SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuo
 - Emotion: the reel triggers ONE clear emotion (humour, surprise, nostalgia, happiness or inspiration). Put it in `emotion`.
 - Usefulness: weave ONE practical takeaway into the story itself (a money-saving tip, important info, something worth knowing), said in Bablu's voice, not as a lecture. Put it in `takeaway`.
 - Curiosity: include ONE "most people don't know this" fact or the real reason behind something, true and from the headlines or common knowledge. Put it in `curiosity_fact`.
+- Pass it on (only when `helps_whom` is filled): right after the takeaway and just before the conversation starter, ONE short natural line that makes the viewer
+  think of someone they know who needs this, like "ये बात उस दोस्त को ज़रूर पता होनी चाहिए जिसका EMI चल रहा है". Bablu says it in his own deadpan way as the next
+  sentence of the story, naming the kind of person this topic really helps. It is a soft nudge, never an advertisement: no selling, no hype, no urgency ("ज़रूर देखें", "बहुत काम की जानकारी"), no praise of the reel itself.
+  It is a thought about that person, never an instruction to the viewer: no "share",
+  "forward", "send", "tag", "भेज दो", "शेयर करो", "फॉरवर्ड करो". Word it freshly; don't reuse the example or these recent ones: {recent_pass_on}.
+  Copy it into `pass_on_line`. If the takeaway doesn't really help anyone specific, leave both fields empty and skip the line.
 - Conversation starter: the LAST scene ends on a rhetorical line that invites people to answer, like "आपके साथ भी हुआ है ना?" or "आप किसकी तरफ हो?". Never "comment karo", "like", "share" or "follow". Copy it into `conversation_line`. The sign-off is added after it automatically.
 - Simplicity: plain language, one clear message, short and engaging.
 COVER: also fill `cover`, the click-bait cover for the Instagram grid: a layout, a short shocking headline with one highlighted word, a big sticker (a number or amount works best),
@@ -248,6 +257,7 @@ class FactCheck(BaseModel):
     lines: List[CheckedLine] = Field(description="Exactly one entry per input scene, same order.")
     caption_hi: str = Field(description="The Instagram caption, unchanged if clear and true, otherwise rewritten (same three-line shape).")
     caption_en: str = Field(description="English meaning of the (possibly rewritten) caption.")
+    pass_on_line: str = Field(description="The pass-it-on line exactly as it now stands in the lines. Empty string if there is none.")
     changes: List[str] = Field(description="One short English note per change: what was wrong and what it became. Empty list if nothing changed.")
 
 def fact_check(reel: dict, research_notes: str) -> dict:
@@ -264,6 +274,7 @@ HEADLINES (the only source of facts):
 
 TOPIC: {reel['topic']}
 STORY PLAN: {json.dumps(reel.get('story_plan', {}), ensure_ascii=False)}
+PASS-IT-ON LINE: {reel.get('pass_on_line') or 'none'}
 CAPTION: {reel.get('caption_hi', '')}  // {reel.get('caption_en', '')}
 SCRIPT ({len(scenes)} scenes, in order):
 {listing}
@@ -282,7 +293,11 @@ Check every line and sticker:
    and why it matters. Rewrite anything they could misread: an unexplained number, a missing actor, a hook that is a teaser sounding like
    a different story, or a general gripe standing in for a missing fact. Real places, banks, courts, amounts and names as the news reports
    them are fine; names of victims, minors, people in sexual-offence, health or private matters, or anyone the news leaves unnamed are not.
-4. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
+4. PASS-IT-ON LINE: if there is one, it must fit the takeaway, name people the takeaway really helps, promise nothing the headlines don't support,
+   and follow naturally from the line before it. It stays an implicit thought about that person: if it tells the viewer to share, forward, send,
+   tag, like, comment or follow, or sounds like an advertisement (selling, hype, urgency, praising the reel), reword it as a soft nudge. If the takeaway doesn't really help those people, take the line out of its scene
+   (never leave a scene empty). If there is none, don't add one.
+5. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
 Return exactly {len(scenes)} lines and the caption. Change as little as possible; if a line is fine, return it unchanged."""
     r = retry(lambda: client().models.generate_content(
@@ -298,6 +313,7 @@ Return exactly {len(scenes)} lines and the caption. Change as little as possible
         s["line_hi"], s["line_en"], s["on_screen_text"] = c.line_hi, c.line_en, c.on_screen_text
     if fc.caption_hi.strip():
         reel["caption_hi"], reel["caption_en"] = fc.caption_hi, fc.caption_en
+    reel["pass_on_line"] = fc.pass_on_line.strip()
     reel["fact_check"] = fc.changes or ["No changes needed."]
     for ch in fc.changes:
         print("   fact check:", ch)
