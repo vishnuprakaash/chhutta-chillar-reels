@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2026-12-30 | BHU की पुष्प प्रदर्शनी ख़त्म होते ही फूल और पौधे लूटने की होड़ | Other live issue |  | no | Topic requested by Vishnu |
 | 2026-12-29 | 2027 के कैलेंडर में 1 दिन की छुट्टी लेकर 6 दिन का वेकेशन बनाने का वायरल हॉलिडे हैक | Other live issue | 8.94 | no |  |
 | 2026-12-28 | सोने-चांदी के दामों में साल के अंत में भारी गिरावट और आम परिवार की गणित | Mehngai and pocket | 8.44 | no |  |
 | 2026-12-27 | UPI पेमेंट फेल होने पर बैंक देगा 100 रुपये रोज़ का हर्जाना, T+1 दिन में रिफंड का नया नियम | Phone and fraud | 9.44 | no |  |
