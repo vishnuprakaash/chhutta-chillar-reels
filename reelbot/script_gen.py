@@ -344,7 +344,11 @@ def ranked_topics(today: str, notes: str, have_headlines: bool) -> list:
 def requested_topic(today: str) -> dict | None:
     """A topic Vishnu asked for on this date (data/requested_topics.json); it replaces the ranking for that day only."""
     p = DATA / "requested_topics.json"
-    return json.loads(p.read_text(encoding="utf-8")).get(today) if p.exists() else None
+    topic = json.loads(p.read_text(encoding="utf-8")).get(today) if p.exists() else None
+    clip = f"assets/footage/{today}.mp4"          # optional: a clip for that date makes the reel a split screen
+    if topic:
+        topic["footage"] = clip if (ROOT / clip).exists() else ""
+    return topic
 
 def make_script(today: str) -> dict:
     chosen = requested_topic(today)
