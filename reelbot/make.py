@@ -1,7 +1,7 @@
 """Daily job: script -> voice (first) -> frames -> animated reel. Writes out/<date>/."""
 import json, os, sys, datetime, zoneinfo
 from pathlib import Path
-from .config import DATA, TZ, WATERMARK
+from .config import DATA, ROOT, TZ, WATERMARK
 from . import script_gen, tts, video, topics, cover
 
 def caption_for(reel):
@@ -36,7 +36,8 @@ def main():
     narration, timings = tts.narrate(reel["scenes"], str(out))
 
     print("3/3 Animate (code-drawn characters, lip sync from the voice)")
-    mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today)
+    mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today,
+                      footage=str(ROOT / reel["footage"]) if reel.get("footage") else None)
 
     print("Cover image (also added as the last 0.2 s of the reel, used as the Instagram cover)")
     prev = sorted((e for e in topics.load() if e["date"] < today), key=lambda e: e["date"])
@@ -52,6 +53,7 @@ def main():
     hist.append({"date": today, "topic": reel["topic"], "pillar": reel["pillar"],
                  "viral_score": rk[0]["viral_score"] if rk else None, "posted": False, "instagram": "",
                  **({"note": "Saved runner-up (ranking unavailable)"} if reel.get("topic_source") == "bank" else {}),
+                 **({"note": "Topic requested by Vishnu"} if reel.get("topic_source") == "requested" else {}),
                  **({"pass_on_line": reel["pass_on_line"]} if reel.get("pass_on_line") else {}),
                  "cover_layout": reel.get("cover_used", {}).get("layout"), "cover_face": reel.get("cover_used", {}).get("face")})
     topics.save(hist[-365:])

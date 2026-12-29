@@ -180,6 +180,10 @@ def write_script(today: str, research_notes: str, chosen: dict) -> Reel:
     chosen_block = (f"TASK: Today's topic has been chosen by viral-potential scoring: {chosen['topic']} "
                     f"(headline: \"{chosen['headline']}\"). Write the reel on this topic. "
                     f"A possible hook to improve on: {chosen['hook_idea']}")
+    if chosen.get("footage"):
+        chosen_block += ("\nSPLIT SCREEN: real, muted footage of this event plays in the top half for the whole reel, and Bablu tells the story in the "
+                         "bottom half. Keep Bablu in nearly every shot, never use phone_chat or video_call, and never point at or describe a "
+                         "specific person in the footage: the joke is on the crowd's habit, on us.")
     prompt = f"""{bible}
 
 {_rules()}
@@ -337,11 +341,23 @@ def ranked_topics(today: str, notes: str, have_headlines: bool) -> list:
                 time.sleep(RANK_WAIT_S)
     return []
 
+def requested_topic(today: str) -> dict | None:
+    """A topic Vishnu asked for on this date (data/requested_topics.json); it replaces the ranking for that day only."""
+    p = DATA / "requested_topics.json"
+    return json.loads(p.read_text(encoding="utf-8")).get(today) if p.exists() else None
+
 def make_script(today: str) -> dict:
-    notes, headlines = research(today)
-    ranking = ranked_topics(today, notes, bool(headlines))
-    source = "ranked"
-    if ranking:
+    chosen = requested_topic(today)
+    if chosen:
+        print("Topic requested by Vishnu, so no ranking today.")
+        notes, ranking, source = "\n".join(f"- {x}" for x in chosen["facts"]), [], "requested"
+    else:
+        notes, headlines = research(today)
+        ranking = ranked_topics(today, notes, bool(headlines))
+        source = "ranked"
+    if source == "requested":
+        pass
+    elif ranking:
         topic_bank.update(ranking, today)
         chosen = ranking[0]
     else:
@@ -355,6 +371,10 @@ def make_script(today: str) -> dict:
         notes += f"\n- {chosen['headline']} (saved topic, headline from {chosen['scored_on']})"
     reel = write_script(today, notes, chosen).model_dump()
     reel["topic_source"] = source
+    if source == "requested":
+        reel["topic"], reel["pillar"] = chosen["topic"], chosen["pillar"]
+        if chosen.get("footage"):
+            reel["footage"] = chosen["footage"]
     try:
         reel = fact_check(reel, notes)
     except Exception as e:

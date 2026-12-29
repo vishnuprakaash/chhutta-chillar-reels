@@ -9,6 +9,11 @@ from .config import WATERMARK, NARRATOR
 W, H, FPS = 1080, 1920, 30
 CW, CH = int(W * 1.15), int(H * 1.15)
 FADE = 0.35
+# split screen (only when a reel comes with footage): footage on top, the narrator below
+TOP_H = 860
+BOT_H = H - TOP_H
+BOT_Y = 480                # where the lower panel is cut from the normal full-height frame
+MAX_SLOW = 1.25            # short footage is slowed at most this much, then looped
 SCARF = [(196, 52, 44), (232, 140, 40), (40, 130, 70), (40, 80, 170), (245, 245, 240)]
 
 def clean(text):
@@ -107,7 +112,8 @@ def _chunks(text, start, end, max_chars=26):
         out.append((t, t + d, c)); t += d
     return out
 
-def write_ass(scenes, timings, path, label):
+def write_ass(scenes, timings, path, label, split=False):
+    sticker_y = TOP_H - 170 if split else 250   # split: sits on the seam, clear of the face
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -118,7 +124,7 @@ WrapStyle: 0
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Noto Sans Devanagari,74,&H00FFFFFF,&H00FFFFFF,&H00151515,&H78000000,1,0,0,0,100,100,0,0,1,6,2,2,70,70,300,1
 Style: Speaker,Noto Sans Devanagari,74,&H0050C8F5,&H0050C8F5,&H00151515,&H78000000,1,0,0,0,100,100,0,0,1,6,2,2,70,70,300,1
-Style: Sticker,Noto Sans Devanagari,96,&H00101010,&H00101010,&H0040C8F8,&H00000000,1,0,0,0,100,100,0,-4,3,18,0,8,80,80,250,1
+Style: Sticker,Noto Sans Devanagari,96,&H00101010,&H00101010,&H0040C8F8,&H00000000,1,0,0,0,100,100,0,-4,3,18,0,8,80,80,{sticker_y},1
 Style: Mark,DejaVu Sans,40,&H40FFFFFF,&H40FFFFFF,&H90000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,9,40,40,100,1
 Style: Label,DejaVu Sans,32,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,3,3,0,9,36,36,140,1
 
@@ -140,17 +146,43 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     with open(path, "w", encoding="utf-8") as f:
         f.write(head + "\n".join(ev) + "\n")
 
+# ---------- split screen ----------
+def _duration(path):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", path],
+                                capture_output=True, text=True, check=True).stdout.strip())
+
+def split_scenes(scenes):
+    """The lower panel always shows someone at the counter, never an empty shot or a phone mock-up."""
+    out = []
+    for sc in scenes:
+        sc = dict(sc)
+        if sc.get("location") in ("phone_chat", "video_call"): sc["location"] = "shop"
+        if not sc.get("characters"): sc["characters"] = [{"name": NARRATOR, "expression": "deadpan"}]
+        out.append(sc)
+    return out
+
+def split_filter(footage, total, ass):
+    """Footage fitted to the reel: trimmed if long, slowed a little and then looped if short. Its sound is never mapped."""
+    slow = min(max(total / _duration(footage), 1.0), MAX_SLOW)
+    print(f"   split screen: footage {_duration(footage):.1f}s for a {total:.1f}s reel, slowed x{slow:.2f}")
+    return (f"[2:v]setpts={slow:.5f}*PTS,fps={FPS},scale={W}:{TOP_H}:force_original_aspect_ratio=increase,crop={W}:{TOP_H},"
+            f"setsar=1,format=yuv420p[top];[0:v]setsar=1,format=yuv420p[bot];[top][bot]vstack=inputs=2:shortest=1,"
+            f"drawbox=x=0:y={TOP_H - 5}:w={W}:h=10:color=0xF8C840:t=fill,ass={ass},format=yuv420p[v]")
+
 # ---------- render ----------
-def build(scenes, timings, narration, out_mp4, work, date="", label=""):
+def build(scenes, timings, narration, out_mp4, work, date="", label="", footage=None):
     import os
     os.makedirs(work, exist_ok=True)
     total = timings[-1][1]
+    if footage: scenes = split_scenes(scenes)
     renders = [SceneRender(sc, i, s, e, date) for i, (sc, (s, e)) in enumerate(zip(scenes, timings))]
     mouth = mouth_track(narration)
-    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label)
+    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label, split=bool(footage))
     nframes = int(math.ceil(total * FPS))
-    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                           "-r", str(FPS), "-i", "-", "-i", narration, "-vf", f"ass={ass},format=yuv420p",
+    picture = (["-stream_loop", "-1", "-i", footage, "-filter_complex", split_filter(footage, total, ass), "-map", "[v]", "-map", "1:a"]
+               if footage else ["-vf", f"ass={ass},format=yuv420p"])
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{BOT_H if footage else H}",
+                           "-r", str(FPS), "-i", "-", "-i", narration, *picture,
                            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-level", "4.1", "-g", "60", "-keyint_min", "60",
                            "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", out_mp4],
                           stdin=subprocess.PIPE)
@@ -167,6 +199,7 @@ def build(scenes, timings, narration, out_mp4, work, date="", label=""):
         if i > 0 and t - starts[i] < FADE:
             prev = render(i - 1, t)
             img = Image.blend(prev, img, (t - starts[i]) / FADE)
+        if footage: img = img.crop((0, BOT_Y, W, BOT_Y + BOT_H))
         ff.stdin.write(img.tobytes())
         if f % (FPS * 10) == 0:
             print(f"   rendered {t:.0f}s / {total:.0f}s")
