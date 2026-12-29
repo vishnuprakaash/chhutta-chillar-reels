@@ -39,6 +39,15 @@ def main():
                 freed += size
                 print(f"Deleted release {tag} ({size/1e6:.1f} MB)")
         page += 1
+    # 1b. footage clips supplied for a reel, 7 days after its date
+    for f in gh_api(f"repos/{repo}/contents/assets/footage") or []:
+        try:
+            d = datetime.date.fromisoformat(f["name"].removesuffix(".mp4"))
+        except ValueError:
+            continue
+        if (today - d).days >= 7:
+            gh_api("-X", "DELETE", f"repos/{repo}/contents/{f['path']}", "-f", f"message=Remove used footage {f['name']}", "-f", f"sha={f['sha']}")
+            print(f"Deleted footage {f['name']}")
     # 2. artifacts
     arts = (gh_api(f"repos/{repo}/actions/artifacts?per_page=100") or {}).get("artifacts", [])
     for a in arts:
