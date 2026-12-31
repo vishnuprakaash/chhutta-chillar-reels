@@ -373,13 +373,13 @@ def make_script(today: str) -> dict:
         source = "bank"
         ranking = [chosen]
         notes += f"\n- {chosen['headline']} (saved topic, headline from {chosen['scored_on']})"
-    # a requested topic has no ranking step to wait out a busy Gemini, so the script step waits instead
-    for i in range(1, (RANK_ATTEMPTS if source == "requested" else 1) + 1):
+    # wait out a busy Gemini here too, for every topic (31 Dec 2026: ranking got through, the script step died on 503s)
+    for i in range(1, RANK_ATTEMPTS + 1):
         try:
             reel = write_script(today, notes, chosen).model_dump()
             break
         except Exception as e:
-            if source != "requested" or i == RANK_ATTEMPTS:
+            if i == RANK_ATTEMPTS:
                 raise
             print(f"script attempt {i}/{RANK_ATTEMPTS} failed: {str(e)[:200]}; waiting {RANK_WAIT_S // 60} min")
             time.sleep(RANK_WAIT_S)
