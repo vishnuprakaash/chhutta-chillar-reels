@@ -27,7 +27,7 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 75   # topic ranking may retry 4 times, 5 minutes apart
+    timeout-minutes: 120   # topic ranking and the script may each retry 4 times, 5 minutes apart
     steps:
       - uses: actions/checkout@v4
         with:
