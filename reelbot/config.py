@@ -7,6 +7,8 @@ DATA = ROOT / "data"
 PROMPTS = ROOT / "prompts"
 
 TEXT_MODEL = os.getenv("TEXT_MODEL", "gemini-3.8-flash")
+# Free models with their own separate daily limits, tried in order when the one before is busy or out of quota.
+TEXT_FALLBACKS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 TTS_MODEL = os.getenv("TTS_MODEL", "gemini-3.8-flash-tts")
 TTS_FALLBACKS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
 

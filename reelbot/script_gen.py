@@ -4,8 +4,8 @@ from urllib.parse import quote
 from typing import List, Literal
 from pydantic import BaseModel, Field
 from google.genai import types
-from .config import TEXT_MODEL, PROMPTS, DATA, SIGN_OFF_HI, SIGN_OFF_EN, NARRATOR
-from .gemini import client, retry
+from .config import PROMPTS, DATA, SIGN_OFF_HI, SIGN_OFF_EN, NARRATOR
+from .gemini import generate_text
 from . import topics as T, topic_bank
 import os, time
 from .config import ROOT
@@ -153,10 +153,9 @@ from a new angle, gets freshness 1 or 2:
 TASK: You are the channel's editor deciding what goes viral on Hindi Instagram today.
 Pick the 6 most promising issues from the headlines for a Chhutta Chillar reel and score each one honestly (do not inflate scores).
 Viral reels here are ones people forward to the family WhatsApp group, tag a friend on, or argue about in comments.\nWhere two topics are close, prefer the one that leaves natural room for an everyday product or service tie-in later (never name a brand)."""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4)),
-        tries=3, what="topic ranking")
+    r = generate_text(
+        prompt, types.GenerateContentConfig(response_mime_type="application/json", response_schema=TopicRanking, temperature=0.4),
+        what="topic ranking")
     rk = r.parsed if isinstance(r.parsed, TopicRanking) else TopicRanking.model_validate_json(r.text)
     cands = [c.model_dump() for c in rk.candidates]
     for c in cands:
@@ -245,9 +244,8 @@ misread: an unexplained number, a missing "who decided or paid", a hook that sou
 NEUTRALITY: on faith or any other sensitive topic, laugh at the situation, never at either camp, and never take the side of the critics
 or the defenders in the comments.
 Only use facts stated in the headlines; keep claims general where details are unknown. In factual_claims, name the headline each claim comes from. Follow every guardrail. The sign-off ("{SIGN_OFF_HI}") is added automatically after your scenes."""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Reel, temperature=0.9)),
+    r = generate_text(
+        prompt, types.GenerateContentConfig(response_mime_type="application/json", response_schema=Reel, temperature=0.9),
         what="script")
     reel = r.parsed if isinstance(r.parsed, Reel) else Reel.model_validate_json(r.text)
     return reel
@@ -304,9 +302,8 @@ Check every line and sticker:
 5. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
 Return exactly {len(scenes)} lines and the caption. Change as little as possible; if a line is fine, return it unchanged."""
-    r = retry(lambda: client().models.generate_content(
-        model=TEXT_MODEL, contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=FactCheck, temperature=0.2)),
+    r = generate_text(
+        prompt, types.GenerateContentConfig(response_mime_type="application/json", response_schema=FactCheck, temperature=0.2),
         what="fact check")
     fc = r.parsed if isinstance(r.parsed, FactCheck) else FactCheck.model_validate_json(r.text)
     if len(fc.lines) != len(scenes):
