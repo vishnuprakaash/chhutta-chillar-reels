@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2027-01-01 | नए साल पर काशी और मथुरा के होटलों के कमरे बैंकॉक और सिंगापुर से भी महंगे होना | Show-off and shaadi | 8.78 | no |  |
 | 2026-12-31 | सीएम कमल योजना में आधार लिंक होने के बाद भी ₹10,000 न आने और DBT स्टेटस चेक करने का पचड़ा | Mehngai and pocket | 8.38 | no |  |
 | 2026-12-30 | BHU की पुष्प प्रदर्शनी ख़त्म होते ही फूल और पौधे लूटने की होड़ | Other live issue |  | no | Topic requested by Vishnu |
 | 2026-12-29 | 2027 के कैलेंडर में 1 दिन की छुट्टी लेकर 6 दिन का वेकेशन बनाने का वायरल हॉलिडे हैक | Other live issue | 8.94 | no |  |
