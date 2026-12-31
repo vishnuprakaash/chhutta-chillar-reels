@@ -14,6 +14,10 @@ on:
         description: "Set to true by cron-job.org: skip if today's reel is already made. Leave false to remake by hand."
         required: false
         default: "false"
+      retry:
+        description: "Set by the automatic retry: how many retries came before this run. Leave 0."
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -108,3 +112,24 @@ jobs:
           name: reel-output
           path: out/
           retention-days: 2
+
+  # A failed build starts itself again: up to 3 more times, 10 minutes apart (Vishnu, 31 Dec 2026).
+  retry:
+    needs: make
+    if: always() && needs.make.result == 'failure' && github.event.inputs.retry < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wait 10 minutes, then build again
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DATE: ${{ github.event.inputs.date }}
+          RETRY: ${{ github.event.inputs.retry || '0' }}
+        run: |
+          D=${DATE:-$(TZ=Asia/Kolkata date +%F)}
+          MADE=$(gh issue list --state all --label reel --limit 50 --json title --jq "[.[] | select(.title==\"Reel for $D\")] | length")
+          if [ "$MADE" != "0" ]; then echo "The reel for $D is already published, so no retry."; exit 0; fi
+          sleep 600
+          gh workflow run make-reel.yml --ref main -f date="$D" -f retry="$((RETRY + 1))"
+          echo "Started retry $((RETRY + 1)) of 3 for $D."

@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 concurrency:
   group: post-reel
@@ -32,6 +33,17 @@ jobs:
       - name: Install ffmpeg and fonts
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - run: pip install requests
+      - name: No reel for today? Start a build
+        if: github.event_name != 'issues'
+        continue-on-error: true   # must never stop the posting below
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          D=$(TZ=Asia/Kolkata date +%F); NOW=$(TZ=Asia/Kolkata date +%H%M)
+          [ "$NOW" -ge 0715 ] || exit 0
+          if python -c "import json,sys; sys.exit(not any(e['date']==sys.argv[1] for e in json.load(open('data/history.json'))))" "$D"; then exit 0; fi
+          echo "No reel for $D yet, starting a build. It posts as soon as it is ready."
+          gh workflow run make-reel.yml --ref main -f scheduled=true   # skips itself if a running build finishes first
       - name: Post to Instagram
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
