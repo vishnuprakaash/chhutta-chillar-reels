@@ -255,10 +255,17 @@ class CheckedLine(BaseModel):
     line_en: str = Field(description="English meaning of the (possibly rewritten) line.")
     on_screen_text: str = Field(description="The sticker text, unchanged if fine; fixed or emptied if it states an unsupported number.")
 
+class CheckedCover(BaseModel):
+    headline: str = Field(description="The cover headline, unchanged if fine, otherwise reworded (2 to 5 words, Devanagari).")
+    highlight: str = Field(description="One word copied exactly from the (possibly reworded) headline.")
+    sticker: str = Field(description="The cover sticker, unchanged if the headlines support it, otherwise a supported number or a short word or symbol that claims nothing (max 10 characters, e.g. '₹₹₹').")
+    punch_line: str = Field(description="The cover punch line, unchanged if fine, otherwise reworded (3 to 7 words, Devanagari).")
+
 class FactCheck(BaseModel):
     lines: List[CheckedLine] = Field(description="Exactly one entry per input scene, same order.")
     caption_hi: str = Field(description="The Instagram caption, unchanged if clear and true, otherwise rewritten (same three-line shape).")
     caption_en: str = Field(description="English meaning of the (possibly rewritten) caption.")
+    cover: CheckedCover = Field(description="The cover text after the same check.")
     pass_on_line: str = Field(description="The pass-it-on line exactly as it now stands in the lines. Empty string if there is none.")
     changes: List[str] = Field(description="One short English note per change: what was wrong and what it became. Empty list if nothing changed.")
 
@@ -269,6 +276,8 @@ def fact_check(reel: dict, research_notes: str) -> dict:
     scenes = reel["scenes"]
     listing = "\n".join(f"{i+1}. [{s['speaker']}] {s['line_hi']}  (sticker: {s.get('on_screen_text') or '-'})  // {s['line_en']}"
                         for i, s in enumerate(scenes))
+    cover = reel.get("cover") or {}
+    cover_text = json.dumps({k: cover.get(k, "") for k in CheckedCover.model_fields}, ensure_ascii=False)
     prompt = f"""You are the fact, logic and clarity checker for a Hindi satire reel. The writer may only use facts stated in the headlines below.
 
 HEADLINES (the only source of facts):
@@ -278,6 +287,7 @@ TOPIC: {reel['topic']}
 STORY PLAN: {json.dumps(reel.get('story_plan', {}), ensure_ascii=False)}
 PASS-IT-ON LINE: {reel.get('pass_on_line') or 'none'}
 CAPTION: {reel.get('caption_hi', '')}  // {reel.get('caption_en', '')}
+COVER TEXT: {cover_text}
 SCRIPT ({len(scenes)} scenes, in order):
 {listing}
 
@@ -299,13 +309,21 @@ Check every line and sticker:
    and follow naturally from the line before it. It stays an implicit thought about that person: if it tells the viewer to share, forward, send,
    tag, like, comment or follow, or sounds like an advertisement (selling, hype, urgency, praising the reel), reword it as a soft nudge. If the takeaway doesn't really help those people, take the line out of its scene
    (never leave a scene empty). If there is none, don't add one.
-5. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
+5. COVER TEXT: the headline, sticker and punch line follow the same rules as the script. A number or amount on the cover must appear in the headlines;
+   if you removed a number from the script, remove it from the cover too. Keep it punchy, and keep `highlight` a word from the headline.
+6. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
-Return exactly {len(scenes)} lines and the caption. Change as little as possible; if a line is fine, return it unchanged."""
+Return exactly {len(scenes)} lines, the caption and the cover text. Change as little as possible; if a line is fine, return it unchanged."""
     r = generate_text(
         prompt, types.GenerateContentConfig(response_mime_type="application/json", response_schema=FactCheck, temperature=0.2),
         what="fact check")
     fc = r.parsed if isinstance(r.parsed, FactCheck) else FactCheck.model_validate_json(r.text)
+    if cover and fc.cover.headline.strip():
+        new = {k: v.strip() for k, v in fc.cover.model_dump().items()}
+        for k, v in new.items():
+            if v != (cover.get(k) or "").strip():
+                print(f"   cover {k}: {cover.get(k)} -> {v}")
+        reel["cover"] = {**cover, **new}
     if len(fc.lines) != len(scenes):
         print(f"   fact check returned {len(fc.lines)} lines for {len(scenes)} scenes; keeping the script as written")
         reel["fact_check"] = ["Fact check skipped: it returned the wrong number of lines."]
