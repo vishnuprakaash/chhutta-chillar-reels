@@ -4,6 +4,7 @@ Every reel the pipeline has made, newest first. Updated automatically by each ru
 
 | Date | Topic | Pillar | Viral score | Posted | Note |
 |---|---|---|---|---|---|
+| 2027-01-02 | नए साल की सुबह बैंक ऑफ महाराष्ट्र के खातों में बैलेंस शून्य दिखने का सिस्टम ग्लिच | Phone and fraud | 9.0 | no |  |
 | 2027-01-01 | नए साल पर काशी और मथुरा के होटलों के कमरे बैंकॉक और सिंगापुर से भी महंगे होना | Show-off and shaadi | 8.78 | no |  |
 | 2026-12-31 | सीएम कमल योजना में आधार लिंक होने के बाद भी ₹10,000 न आने और DBT स्टेटस चेक करने का पचड़ा | Mehngai and pocket | 8.38 | no |  |
 | 2026-12-30 | BHU की पुष्प प्रदर्शनी ख़त्म होते ही फूल और पौधे लूटने की होड़ | Other live issue |  | no | Topic requested by Vishnu |
