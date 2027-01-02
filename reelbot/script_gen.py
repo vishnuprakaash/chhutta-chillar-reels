@@ -230,7 +230,7 @@ never "today let's talk about", never the channel name. The hook must also be th
 directly from it, so the flow is never broken. Keep the hook under 12 words.
 OPENING GLIMPSE (only when `need_to_know` is filled): scene 1 is then a glimpse of that point, and it is also the hook: one short, clear, catchy line by Bablu
 (under 12 words) that states the real risk, scam, deadline or money matter in plain words. EXACT FACT ONLY: say just what one of the headlines says, with nothing added,
-rounded up, generalised or exaggerated (if the headline says one man in Patna lost ₹4 lakh, the glimpse says that, not "खाता खाली"). It gives the point, not the whole story,
+rounded up, generalised or exaggerated, and no more certain than the headline: a proposal is said as a proposal ("प्रस्ताव है", "बढ़ सकता है", never "बढ़ेगा"), a claim as a claim (if the headline says one man in Patna lost ₹4 lakh, the glimpse says that, not "खाता खाली"). It gives the point, not the whole story,
 and never sounds like an alarm or an advertisement ("सावधान", "ज़रूर देखें"). End it with <short pause>; scene 2 then starts the narration and picks up
 straight from it, so the story still flows. Copy it into `glimpse_line`. If there is no such point, leave both fields empty and open with the usual hook.
 SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuous story, hook and sign-off stay exactly as above):
@@ -277,12 +277,16 @@ class CheckedCover(BaseModel):
     sticker: str = Field(description="The cover sticker, unchanged if the headlines support it, otherwise a supported number or a short word or symbol that claims nothing (max 10 characters, e.g. '₹₹₹').")
     punch_line: str = Field(description="The cover punch line, unchanged if fine, otherwise reworded (3 to 7 words, Devanagari).")
 
+GlimpseStatus = Literal["happened", "decided", "proposed", "claimed", "advisory", "none"]
+
 class FactCheck(BaseModel):
     lines: List[CheckedLine] = Field(description="Exactly one entry per input scene, same order.")
     caption_hi: str = Field(description="The Instagram caption, unchanged if clear and true, otherwise rewritten (same three-line shape).")
     caption_en: str = Field(description="English meaning of the (possibly rewritten) caption.")
     cover: CheckedCover = Field(description="The cover text after the same check.")
     pass_on_line: str = Field(description="The pass-it-on line exactly as it now stands in the lines. Empty string if there is none.")
+    glimpse_status_source: GlimpseStatus = Field(description="What the headlines say about the glimpse's point: happened, decided (an order or rule in force), proposed (proposal, plan, demand, may happen), claimed (an allegation or unverified claim), advisory (an official warning). 'none' if there is no glimpse.")
+    glimpse_status_line: GlimpseStatus = Field(description="How certain the final wording of the glimpse line itself sounds to a listener, on the same scale. 'none' if there is no glimpse.")
     glimpse_source: str = Field(description="The headline that states exactly what the opening glimpse says, copied exactly. Empty string if there is no glimpse or no headline states it.")
     changes: List[str] = Field(description="One short English note per change: what was wrong and what it became. Empty list if nothing changed.")
 
@@ -328,9 +332,11 @@ Check every line and sticker:
    tag, like, comment or follow, or sounds like an advertisement (selling, hype, urgency, praising the reel), reword it as a soft nudge. If the takeaway doesn't really help those people, take the line out of its scene
    (never leave a scene empty). If there is none, don't add one.
 5. COVER TEXT: the headline, sticker and punch line follow the same rules as the script. A number or amount on the cover must appear in the headlines;
-   if you removed a number from the script, remove it from the cover too. Keep it punchy, and keep `highlight` a word from the headline.
+   if you removed a number from the script, remove it from the cover too. A proposal or claim must not read as settled on the cover
+   ("2% बढ़ा" for a proposed rise is wrong; "2% तक?" is fine). Keep it punchy, and keep `highlight` a word from the headline.
 6. OPENING GLIMPSE: if there is one, line 1 may hold ONLY what one headline states: no added detail, no exaggeration, no general claim made from a single case,
-   no advice dressed up as news. Rewrite it to the exact fact in under 12 words (keep its <short pause>), with line 2 still following from it, and copy the headline that
+   no advice dressed up as news. First fill `glimpse_status_source` from the headlines, then `glimpse_status_line` from the words of the line itself. A proposal, plan, demand or
+   claim said as settled ("बढ़ेगा" for a proposal) is the most common mistake: reword it so both match ("प्रस्ताव है", "बढ़ सकता है"). Rewrite it to the exact fact in under 12 words (keep its <short pause>), with line 2 still following from it, and copy the headline that
    states it into `glimpse_source`. If no headline states it, leave `glimpse_source` empty.
 7. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
@@ -357,10 +363,17 @@ Return exactly {len(scenes)} lines, the caption and the cover text. Change as li
     if (reel.get("glimpse_line") or "").strip():
         reel["glimpse_line"] = scenes[0]["line_hi"]
         reel["glimpse_source"] = fc.glimpse_source.strip()
+        reel["glimpse_status"] = [fc.glimpse_status_source, fc.glimpse_status_line]
     reel["fact_check"] = fc.changes or ["No changes needed."]
     for ch in fc.changes:
         print("   fact check:", ch)
     return reel
+
+UNSETTLED = re.compile("प्रस्ताव|प्लान|योजना बना|तैयारी|सकत|मांग|दावा|आरोप|proposal|propose|plans? to|may |could |likely|alleg|claim", re.I)
+HEDGED = re.compile("प्रस्ताव|प्लान|योजना बना|तैयारी|सकत|मांग|दावा|आरोप|शायद|\\?")
+
+def _unsettled(source, status):
+    return bool(UNSETTLED.search(source)) or (status or [""])[0] in ("proposed", "claimed")
 
 def exact_glimpse(reel: dict, notes: str) -> dict:
     """The opening glimpse stays only if it is exact fact: the fact check named the headline that states it, that headline
@@ -372,7 +385,8 @@ def exact_glimpse(reel: dict, notes: str) -> dict:
     numbers = lambda t: {str(int(n)) for n in re.findall(r"\d+", t.replace(",", ""))}   # \d and int() read Hindi digits too
     source = flat(reel.get("glimpse_source") or "").lstrip("- ")
     why = ("no headline states it" if not source or source not in flat(notes) else
-           "it has a number the headline does not" if numbers(line) - numbers(source) else "")
+           "it has a number the headline does not" if numbers(line) - numbers(source) else
+           "it sounds settled but the headline says it is only proposed or claimed" if _unsettled(source, reel.get("glimpse_status")) and not HEDGED.search(line) else "")
     if why and len(reel["scenes"]) > 2:
         print(f"   opening glimpse dropped ({why}): {line}")
         reel["scenes"] = reel["scenes"][1:]
