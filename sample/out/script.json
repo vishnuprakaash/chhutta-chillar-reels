@@ -1,0 +1,365 @@
+{
+ "topic": "व्हाट्सएप और एसएमएस पर फर्जी ट्रैफिक चालान का लिंक भेजकर साइबर ठगी",
+ "pillar": "Phone and fraud",
+ "why_today": "परिवहन मंत्रालय ने मैसेज में फर्जी ट्रैफिक चालान लिंक भेजकर हो रही साइबर ठगी के खिलाफ नई एडवाइजरी जारी की है।",
+ "factual_claims": [
+  "Fake Traffic Challan SMS: चालान के नाम पर साइबर ठगी, परिवहन मंत्रालय ने जारी की एडवाइजरी - IND24",
+  "फर्जी चालान से 4 लाख की ठगी, पटना में साइबर फ्रॉड - Prabhat Khabar"
+ ],
+ "risk_notes": "none",
+ "story_plan": {
+  "who": "गाड़ी चालकों और आम लोगों को जिन्हें फोन पर ट्रैफिक चालान काटने के फर्जी मैसेज आ रहे हैं।",
+  "what_happened": "साइबर ठग ट्रैफिक चालान के नाम पर एसएमएस और व्हाट्सएप पर फर्जी लिंक और ऐप्स भेजकर लोगों के बैंक खाते खाली कर रहे हैं, जैसे पटना में 4 लाख रुपये की ठगी हुई।",
+  "who_decided_or_paid": "परिवहन मंत्रालय ने एडवाइजरी जारी कर जनता को सावधान किया है और आधिकारिक वेबसाइट से ही चालान जांचने की सलाह दी है।",
+  "why_it_matters": "मैसेज में आए अनजान लिंक पर क्लिक करते ही बैंक खाते का पूरा पैसा चोरी हो सकता है।",
+  "takeaway": "चालान का कोई भी मैसेज आने पर दिए गए लिंक पर कभी क्लिक न करें, हमेशा आधिकारिक Parivahan वेबसाइट पर जाकर ही गाड़ी नंबर से चालान जांचें।",
+  "helps_whom": "people driving vehicles or receiving SMS alerts",
+  "need_to_know": "Traffic challan SMS containing unknown links or .apk files are scams; official challans must only be checked on parivahan.gov.in.",
+  "closing_question": "वैसे आपके फोन पर भी कभी ऐसा फर्जी चालान का मैसेज आया है क्या?"
+ },
+ "scenes": [
+  {
+   "speaker": "Bablu",
+   "line_hi": "फोन पर चालान का मैसेज आए, तो लिंक छूना भी मत! <short pause>",
+   "line_en": "If you get a traffic fine message on your phone, don't even touch the link!",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "फर्जी चालान अलर्ट!",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "परसों पापा के फोन पर मैसेज आया कि आपकी स्कूटर का ₹500 का चालान कटा है, नीचे दिए लिंक से तुरंत भरें।",
+   "line_en": "Day before yesterday, Papa got an SMS saying a ₹500 traffic fine was issued on his scooter, pay immediately via the link below.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "₹500 चालान?",
+   "motion": "still"
+  },
+  {
+   "speaker": "Papa",
+   "line_hi": "अरे बबलू, मैंने तो तीन हफ़्ते से स्कूटर गारेज से निकाली भी नहीं, फिर चालान कब कट गया?",
+   "line_en": "Hey Bablu, I haven't even taken the scooter out of the garage for three weeks, when did I get fined?",
+   "location": "living_room",
+   "characters": [
+    {
+     "name": "Papa",
+     "expression": "shocked"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "pan_right"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "पापा डर के मारे लिंक दबाने ही वाले थे, पर असलियत यह है कि ठग चालान के नाम पर फर्जी मैसेज भेजकर बैंक खाता खाली कर रहे हैं।",
+   "line_en": "Papa was about to click the link out of fear, but the reality is scammers are sending fake messages to empty bank accounts.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "annoyed"
+    }
+   ],
+   "on_screen_text": "खाता खाली!",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "हाल ही में पटना में एक शख्स से फर्जी चालान लिंक से ₹4 लाख ठग लिए गए, जिसके बाद परिवहन मंत्रालय को एडवाइजरी जारी करनी पड़ी।",
+   "line_en": "Recently in Patna, a person lost ₹4 lakh to a fake challan link, prompting the Transport Ministry to issue an advisory.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "₹4 लाख ठगी",
+   "motion": "still"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "याद रखिए, सरकार कभी मैसेज में .apk फाइल या पेमेंट लिंक नहीं भेजती। चालान चेक करना हो तो सीधे Parivahan की आधिकारिक वेबसाइट पर जाएं।",
+   "line_en": "Remember, the government never sends .apk files or payment links in messages. To check fines, go straight to the official Parivahan portal.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "smile"
+    }
+   ],
+   "on_screen_text": "parivahan.gov.in",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "गाड़ी चलाने वाले उस दोस्त को ये फर्जी चालान वाला खेल तुरंत समझ आ जाना चाहिए।",
+   "line_en": "That friend who drives a vehicle should immediately understand this fake challan trap.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "still"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "वैसे आपके फोन पर भी कभी ऐसा फर्जी चालान का मैसेज आया है क्या?",
+   "line_en": "By the way, have you ever received such a fake challan message on your phone?",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "ये सब छुट्टा चिल्लर है भाई... <short pause> पर जोड़ोगे तो काम आएगा। कल फिर गिनेंगे।",
+   "line_en": "It's all just loose change, brother... but add it up and it comes in handy. We'll count again tomorrow.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "smile"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "push_in"
+  }
+ ],
+ "caption_hi": "फोन पर ट्रैफिक चालान का मैसेज भेजकर साइबर ठग फर्जी लिंक और APK ऐप्स के जरिए बैंक खाते खाली कर रहे हैं। हाल ही में पटना में 4 लाख की ठगी के बाद परिवहन मंत्रालय ने चेतावनी जारी की है।\n\nटेकअवे: मैसेज में आए किसी भी लिंक पर कभी क्लिक न करें। चालान की सही स्थिति केवल echallan.parivahan.gov.in पर गाड़ी नंबर डालकर ही जांचें।\n\nवैसे आपके फोन पर भी कभी ऐसा फर्जी चालान का मैसेज आया है क्या?",
+ "caption_en": "Cyber fraudsters are using fake traffic challan messages with links and APK apps to drain bank accounts. After a ₹4 lakh fraud in Patna, the Transport Ministry issued a warning advisory.\n\nTakeaway: Never click on links sent in SMS messages. Always check real challan status directly on echallan.parivahan.gov.in using your vehicle number.\n\nHave you ever received such a fake traffic fine message on your phone?",
+ "emotion": "humour",
+ "takeaway": "Never click fine payment links received via SMS; verify and pay traffic challans only on the official parivahan.gov.in website.",
+ "curiosity_fact": "Official government traffic alerts never attach APK files or direct payment links in SMS messages; they direct users to official portals.",
+ "pass_on_line": "गाड़ी चलाने वाले उस दोस्त को ये फर्जी चालान वाला खेल तुरंत समझ आ जाना चाहिए।",
+ "glimpse_line": "फोन पर चालान का मैसेज आए, तो लिंक छूना भी मत! <short pause>",
+ "conversation_line": "वैसे आपके फोन पर भी कभी ऐसा फर्जी चालान का मैसेज आया है क्या?",
+ "cover": {
+  "layout": "reveal",
+  "headline": "फर्जी चालान का सच!",
+  "highlight": "चालान",
+  "sticker": "₹4 लाख",
+  "punch_line": "SMS वाले लिंक को मत छूना",
+  "character": "Bablu",
+  "face": "shocked",
+  "co_star": "Papa",
+  "co_star_face": "confused",
+  "prop": "phone"
+ },
+ "hashtags": [
+  "#CyberFraud",
+  "#TrafficChallan",
+  "#ChhuttaChillar",
+  "#Awareness",
+  "#CyberSecurity"
+ ],
+ "topic_source": "ranked",
+ "fact_check": [
+  "No changes needed."
+ ],
+ "topic_ranking": [
+  {
+   "topic": "व्हाट्सएप और एसएमएस पर फर्जी ट्रैफिक चालान का लिंक भेजकर बैंक खाता खाली करने वाला साइबर फ्रॉड।",
+   "headline": "Fake Traffic Challan SMS: चालान के नाम पर साइबर ठगी, परिवहन मंत्रालय ने जारी की एडवाइजरी",
+   "pillar": "Phone and fraud",
+   "evergreen": false,
+   "search_words": "fake traffic challan scam",
+   "search_words_hi": "फर्जी चालान एसएमएस ठगी",
+   "relatability": 9,
+   "emotion": 8,
+   "usefulness": 10,
+   "conversation": 8,
+   "curiosity": 9,
+   "shareability": 10,
+   "comedy_potential": 8,
+   "strong_ending": 9,
+   "freshness": 9,
+   "safety": 10,
+   "hook_idea": "अगर फोन पर ट्रैफिक चालान भरने का मैसेज आया है, तो उस लिंक को मत छूना।",
+   "reason": "High warning value makes people immediately forward it to friends and family group chats to stay safe.",
+   "recency": 10,
+   "recency_note": "latest report 2 day(s) ago, 47 in the last 7 days",
+   "latest": "ट्रैफिक चालान के नाम पर साइबर ठगी का नया जाल, एक क्लिक से खाली हो सकता है बैंक खाता; मंत्रालय ने दी... - Bhilwara Halchal",
+   "viral_score": 8.92
+  },
+  {
+   "topic": "RBI के नए नियमों के तहत ऑनलाइन साइबर फ्रॉड का शिकार होने पर ₹25,000 तक का मुआवजा और ज़ीरो लायबिलिटी।",
+   "headline": "Reserve Bank of India Updates Fraud Protection Norms With Zero Liability and Up to ₹25,000 Compensation",
+   "pillar": "Phone and fraud",
+   "evergreen": false,
+   "search_words": "RBI fraud compensation zero liability",
+   "search_words_hi": "आरबीआई साइबर फ्रॉड मुआवजा नियम",
+   "relatability": 9,
+   "emotion": 8,
+   "usefulness": 10,
+   "conversation": 8,
+   "curiosity": 9,
+   "shareability": 10,
+   "comedy_potential": 7,
+   "strong_ending": 9,
+   "freshness": 9,
+   "safety": 10,
+   "hook_idea": "अगर आपके खाते से फ्रॉड में पैसे कटे, तो बैंक से ₹25,000 तक का मुआवजा मिल सकता है।",
+   "reason": "Crucial practical awareness about updated banking rights that citizens rarely know about.",
+   "recency": 10,
+   "recency_note": "latest report 2 day(s) ago, 23 in the last 7 days",
+   "latest": "नया साल, नए नियम; बैंक से मोबाइल तक बदला हिसाब!.. साइबर ठगी पर मिलेगा मुआवजा, वसूली एजेंटों की मनमानी पर लगाम - हिंदी सामना",
+   "viral_score": 8.78
+  },
+  {
+   "topic": "बार-बार ट्रैफिक चालान कटने पर वाहन का इंश्योरेंस प्रीमियम 2% तक महंगा होने का नया प्रस्ताव।",
+   "headline": "ट्रैफिक नियम: लापरवाही की तो महंगा पड़ेगा वाहन बीमा, बार-बार चालान कटने पर देना होगा 2% तक अधिक प्रीमियम",
+   "pillar": "System and roads",
+   "evergreen": false,
+   "search_words": "traffic challan insurance premium",
+   "search_words_hi": "ट्रैफिक चालान इंश्योरेंस प्रीमियम",
+   "relatability": 9,
+   "emotion": 8,
+   "usefulness": 9,
+   "conversation": 9,
+   "curiosity": 8,
+   "shareability": 9,
+   "comedy_potential": 9,
+   "strong_ending": 8,
+   "freshness": 9,
+   "safety": 10,
+   "hook_idea": "अब रेड लाइट जंप की तो फाइन के साथ गाड़ी का इंश्योरेंस भी महंगा होगा।",
+   "reason": "Directly impacts every vehicle owner's wallet and leads naturally to discussions on road rules versus insurance costs.",
+   "recency": 10,
+   "recency_note": "latest report 1 day(s) ago, 42 in the last 7 days",
+   "latest": "यूपी: ट्रैफिक नियम तोड़े तो बीमा भी होगा महंगा, 13 गलतियों पर बढ़ेगा प्रीमियम; 2027 में लागू हो रहा नया नियम! - Amar Ujala",
+   "viral_score": 8.76
+  },
+  {
+   "topic": "1 जनवरी से बैंकों द्वारा छोटे UPI पेमेंट्स पर SMS अलर्ट बंद करने के नए नियम।",
+   "headline": "1 जनवरी 2027 से बदला बैंकिंग नियम: छोटे UPI पर SMS बंद, साइबर ठगी पर राहत",
+   "pillar": "Phone and fraud",
+   "evergreen": false,
+   "search_words": "UPI small payment SMS stop",
+   "search_words_hi": "यूपीआई छोटा पेमेंट एसएमएस बंद",
+   "relatability": 10,
+   "emotion": 7,
+   "usefulness": 9,
+   "conversation": 9,
+   "curiosity": 8,
+   "shareability": 9,
+   "comedy_potential": 8,
+   "strong_ending": 8,
+   "freshness": 9,
+   "safety": 10,
+   "hook_idea": "अब चाय-टॉफ़ी के 10 रुपये वाले UPI का बैंक मैसेज आना बंद हो गया है।",
+   "reason": "Affects daily daily-life behavior across small shops and customers who rely on SMS confirmation for small transfers.",
+   "recency": 8,
+   "recency_note": "latest report 2 day(s) ago, 3 in the last 7 days",
+   "latest": "1 जनवरी से 500 रुपये तक के यूपीआई पर एसएमएस अलर्ट बंद? खर्च पर ऐसे रखें नजर - Grehlakshmi",
+   "viral_score": 8.68
+  },
+  {
+   "topic": "टूरिस्ट वीजा पर विदेश में नौकरी का फर्जी झांसा देकर बेरोजगार युवाओं से लाखों रुपये ऐंठने वाला गिरोह।",
+   "headline": "विदेश में नौकरी का झांसा देकर 5.85 लाख रुपये ठगे",
+   "pillar": "Jobs and exams",
+   "evergreen": false,
+   "search_words": "abroad job fraud tourist visa scam",
+   "search_words_hi": "विदेश नौकरी झांसा ठगी",
+   "relatability": 8,
+   "emotion": 8,
+   "usefulness": 9,
+   "conversation": 8,
+   "curiosity": 8,
+   "shareability": 8,
+   "comedy_potential": 8,
+   "strong_ending": 8,
+   "freshness": 8,
+   "safety": 10,
+   "hook_idea": "टूरिस्ट वीजा देकर विदेश में पक्की नौकरी का झांसा देने वाली फर्जी एजेंसियां फिर पकड़ी गईं।",
+   "reason": "Exposes realistic fraud tactics targeting job seekers in small towns looking for overseas work.",
+   "recency": 10,
+   "recency_note": "latest report 2 day(s) ago, 9 in the last 7 days",
+   "latest": "विदेश में नौकरी के नाम पर युवक से 1.23 लाख-ठगे: टूरिस्ट वीजा पर भेजा, पासपोर्ट रखा; कोर्ट के आदेश पर ट्रैवल... - Dainik Bhaskar",
+   "viral_score": 8.1
+  },
+  {
+   "topic": "पेपर लीक रोकने के लिए परीक्षा शुरू होते ही स्क्रीन पर पेपर आने और खत्म होते ही डिलीट होने का नया डिजिटल सिस्टम।",
+   "headline": "एग्जाम शुरू होते ही आएगा पेपर और खत्म होते ही डिलीट, लीक का खतरा दूर?",
+   "pillar": "Jobs and exams",
+   "evergreen": false,
+   "search_words": "paper leak digital paper delete",
+   "search_words_hi": "पेपर लीक डिजिटल टेक्नोलॉजी",
+   "relatability": 9,
+   "emotion": 8,
+   "usefulness": 7,
+   "conversation": 9,
+   "curiosity": 9,
+   "shareability": 9,
+   "comedy_potential": 9,
+   "strong_ending": 8,
+   "freshness": 10,
+   "safety": 10,
+   "hook_idea": "पेपर लीक रोकने के लिए ऐसा सिस्टम आ रहा है कि एग्जाम खत्म होते ही पेपर खुद गायब हो जाएगा।",
+   "reason": "Resonates strongly with young exam aspirants and opens room for sharp satire on technological fixes for systemic leaks.",
+   "recency": 6,
+   "recency_note": "latest report 5 day(s) ago, 2 in the last 7 days",
+   "latest": "Bank Cyber Attack: बैंकिंग की डिजिटल दीवार में दरार? 12 दिन में 10 से ज्यादा बैंकों में साइबर घटनाएं, कहीं डेटा लीक तो कहीं 92 करोड़ का मामला - AajTak",
+   "viral_score": 7.9
+  }
+ ],
+ "research_notes": "- पंजाब में अब पेपर लीक और नकल मामलों का होगा फास्ट ट्रैक ट्रायल - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- 2026 की निराशा पीछे छोड़ 2027 में सरकारी नौकरी का संकल्प, मंदिरों में युवाओं ने मांगी पेपर लीक से मुक्ति - ETV Bharat (ETV Bharat, Fri, 01 Jan 2027)\n- ट्रैफिक नियम तोड़ना पड़ेगा और महंगा: बार-बार चालान कटने पर बढ़ेगा मोटर बीमा प्रीमियम, क्या है नया प्रस्ताव? - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- पेपर लीक और आरक्षण के मुद्दे पर कांग्रेस का योगी सरकार पर हमला, TGT-PGT परीक्षा दोबारा कराने की उठाई मांग - Jagran (Jagran, Thu, 31 Dec 2026)\n- NEET पेपर लीक के बाद NTA में बड़े सुधार! पेपरलेस प्रश्न बैंक सहित हुए ये बड़े बदलाव - Navodaya Times (Navodaya Times, Fri, 01 Jan 2027)\n- फर्जी चालान से 4 लाख की ठगी, पटना में साइबर फ्रॉड - Prabhat Khabar (Prabhat Khabar, Fri, 01 Jan 2027)\n- महंगाई ने रुलाया, पेपर लीक ने युवाओं को सड़क पर उतारा!..खड़गे ने खोली मोदी सरकार की पोल! - हिंदी सामना (हिंदी सामना, Thu, 31 Dec 2026)\n- यूपी में भर्ती परीक्षाओं पर कांग्रेस का हल्लाबोल, योगी सरकार को घेरा; श्वेत पत्र जारी करने की मांग - Navbharat Live (Navbharat Live, Thu, 31 Dec 2026)\n- Year Ender 2026: NEET समेत 5 बड़ी सरकारी परीक्षाएं विवादों में, कहीं पेपर लीक तो कहीं परीक्षा रद्द होने से लाखों छात्रों पर पड़ा असर | Paper Leak 2026 NEET UG Paper Leak Maharashtra TET JPSC Exam Controver - bhaskarhindi.com (bhaskarhindi.com, Thu, 31 Dec 2026)\n- UPI ठगी के ₹10 हजार पीड़ित को लौटाए: श्रावस्ती साइबर सेल ने MRM पोर्टल से रकम वापस कराई - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- Charkhi Dadri News: सरकारी नौकरी लगवाने के नाम पर लाखों की ठगी करने वाले दो उद्घोषित आरोपी गिरफ्तार - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- ललितपुर में UPI के जरिए 99 हजार की ठगी: पुलिस ने पूरी रकम खाते में वापस कराई, शिकायत करने वाला बोला-थैंक्यू - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- UPI अलर्ट SMS से 25,000 मुआवजे तक... आज से बदल गए बैंकिंग के ये 7 बड़े नियम - Jagran (Jagran, Fri, 01 Jan 2027)\n- नौकरी के नाम पर 7.50-लाख की ठगी का केस दर्ज: पीड़ित की शिकायत पर मुकदमा दर्ज किया; पीड़ित ने जांच में देरी ... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- Kushinagar News: एम्स में नौकरी दिलाने के नाम पर 19.20 लाख ठगे, रिपोर्ट - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- ट्रैफिक नियम: लापरवाही की तो महंगा पड़ेगा वाहन बीमा, बार-बार चालान कटने पर देना होगा 2% तक अधिक प्रीमियम - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- मछिया में पूर्व विधायक ने सरकार पर साधा निशाना: बोले- किसान आलू का उचित दाम न मिलने से परेशान, युवाओं के पे... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- पीएम मोदी की गिनाई उपलब्धियों पर कांग्रेस का पलटवार: खरगे ने बताईं 2026 की नाकामियां; महंगाई-पेपर लीक पर घेरा - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)\n- शिक्षा विभाग में नौकरी दिलाने के नाम पर ठगी: मंत्रालय में पहचान का झांसा देकर युवकों से लिए पैसे, पांच साल ... - Dainik Bhaskar (Dainik Bhaskar, Sat, 02 Jan 2027)\n- खरगे ने जारी किया 2026 का राजनीतिक रिपोर्ट कार्ड, परिसीमन आयोग, महंगाई, पेपर लीक और किसानों के मुद्दे पर मोदी सरकार को घेरा - ETV Bharat (ETV Bharat, Thu, 31 Dec 2026)\n- एग्जाम शुरू होते ही आएगा पेपर और खत्म होते ही डिलीट, लीक का खतरा दूर? - ABP News (ABP News, Thu, 31 Dec 2026)\n- यूपी में सरकारी नौकरी का मौका: सहायक उप नियंत्रक के 105 पदों पर भर्ती, 15 जनवरी से आवेदन; जानें नए अपडेट - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- अब ट्रैफिक नियम तोड़ना पड़ेगा महंगा: बढ़ेगा इंश्योरेंस प्रीमियम या मिलेगी छूट? जानें क्या है सरकार का प्लान - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- मल्लिकाअर्जुन खर्गे ने वर्ष के अंतिम दिन परिसीमन, महंगाई, पेपर लीक और व्यापार समझौतों को लेकर पीएम मोदी पर ... - Lokmat News Hindi (Lokmat News Hindi, Thu, 31 Dec 2026)\n- 'महंगे जूते-बैग खरीदने वाले पागल': लीक वीडियो ने केरिंग के सीईओ की मंशा को किया बेनकाब, कंपनी के शेयर गिरे - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- Ghaziabad News: विदेश में नौकरी का झांसा देकर 5.85 लाख रुपये ठगे - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)\n- आयरलैंड में नौकरी का झांसा देकर 5.20 लाख की ठगी: गुढ़ागौड़जी पुलिस ने आरोपी को जयपुर से पकड़ा, दो युवकों से... - Dainik Bhaskar (Dainik Bhaskar, Thu, 31 Dec 2026)\n- UPI से लेकर शॉपिंग और योजनाओं तक, आज नए साल पर बदल गया बहुत कुछ, क्या-क्या महंगा हुआ? - ABP News (ABP News, Fri, 01 Jan 2027)\n- Saharanpur News: नगर निगम में नौकरी लगवाने के नाम पर दो लाख रुपये ठगे - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)\n- भर्तियों में गड़बड़ी से युवाओं का भविष्य खराब कर रही सरकार, कांग्रेस ने 28 मामलों पर मांगा जवाब - ETV Bharat (ETV Bharat, Thu, 31 Dec 2026)\n- यूपी चुनाव: अखिलेश यादव का दावा- भाजपा के सहयोगी दल सपा के साथ आना चाहते हैं; कांग्रेस से गठबंधन पर क्या बोले? - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- मनसे नेता अमित ठाकरे ने प्रधानमंत्री को लिखा पत्र, नए साल की शुभकामनाओं के साथ उठाए जनता से जुड़े सवाल | ???? ???? ???? ????? ?? ???????????? ?? ???? ????, ?? ??? ?? ?????????? ?? ??? ???? ?? ???? ?? ???? - bhaskarhindi.com (bhaskarhindi.com, Fri, 01 Jan 2027)\n- Ghaziabad News: एयरपोर्ट पर नौकरी दिलाने के नाम पर 7.50 लाख रुपये ठगे - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)\n- खरगे का पीएम मोदी पर हमला, बोले- साल-दर-साल आपकी नाकामियों की फेहरिस्त लंबी होती जा रही - ETV Bharat (ETV Bharat, Thu, 31 Dec 2026)\n- विदेश में नौकरी के नाम पर ठगी, 2 अरेस्ट: देवरिया के फर्जी कार्यालय से 10 पासपोर्ट और 5 टूरिस्ट वीजा मिले - Dainik Bhaskar (Dainik Bhaskar, Thu, 31 Dec 2026)\n- कांग्रेस नेताओं का उप्र सरकार पर निष्पक्ष भर्ती परीक्षाएं सुनिश्चित करने में नाकाम रहने का आरोप - ThePrint Hindi (ThePrint Hindi, Thu, 31 Dec 2026)\n- Meta PM Modi Facebook Video: प्रधानमंत्री मोदी का फेसबुक वीडियो हटाने पर IT मंत्रालय ने मेटा से माँगा जवाब %%sep%% %%enurl%% %%sep%% %%sitename%% - Business Standard (Business Standard, Thu, 31 Dec 2026)\n- नए साल में एजुकेशन सेक्टर में क्या बदलेगा? जानें 2027 के नए नियम - ABP News (ABP News, Thu, 31 Dec 2026)\n- दिल्ली-एनसीआर ट्रैफिक अलर्ट: नए साल पर पुलिस ने किन लोगों के लिए बिछाया नो एंट्री जाल? - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)\n- NEET 2027 Exam Mode: नीट परीक्षा ऑनलाइन या ऑफलाइन? एग्जाम मोड पर अपडेट, सीबीटी को लेकर सस्पेंस बरकरार - Careers360 (Careers360, Thu, 31 Dec 2026)\n- UP TGT, PGT Exams: विरोध प्रदर्शन के बीच अखिलेश का ऐलान, सपा सरकार बनी तो नए सिरे से होंगी दोनों परीक्षाएं - Careers360 (Careers360, Fri, 01 Jan 2027)\n- Agniveer Retirement 2026: अग्निवीरों का पहला बैच 31 दिसंबर तक होगा रिटायर, सरकारी नौकरियों में मिलेगी बड़ी छूट - Careers360 (Careers360, Thu, 31 Dec 2026)\n- Dungarpur News: नारी सशक्तिकरण, वागड़ के प्रतिनिधित्व और पेपर लीक पर रखी बात - Patrika News (Patrika News, Thu, 31 Dec 2026)\n- बांसवाड़ा में सरकारी नौकरी का झांसा देकर ठगी, बेरोजगारों से करोड़ों की वसूली का आरोप - Patrika News (Patrika News, Fri, 01 Jan 2027)\n- परिसीमन, पेपर लीक, महंगाई और व्यापार समझौतों पर घिरी मोदी सरकार? | टीएनपी न्यूज़ - TNP News (TNP News, Thu, 31 Dec 2026)\n- नए साल पर महंगाई का झटका! LPG, UPI, बैंकिंग और शॉपिंग से जुड़े बदले नियम - The Printlines (The Printlines, Fri, 01 Jan 2027)\n- हम 'दाम बांधो नीति' से रोकेंगे महंगाई, नये साल में बीजेपी की पुरानी सरकार की विदाई तय: अखिलेश यादव - News18 Hindi (News18 Hindi, Fri, 01 Jan 2027)\n- शिक्षक भर्ती और छात्रों पर लाठीचार्ज! कांग्रेस ने योगी सरकार को घेरा, अब गठबंधन पर भी सस्पेंस | News... - Newstrack (Newstrack, Thu, 31 Dec 2026)\n- मोदी सरकार के खिलाफ खड़गे ने खोली 2026 की ‘फेलियर फाइल’, परिसीमन से महंगाई तक गिनाईं नाकामियां - Divya Himachal (Divya Himachal, Thu, 31 Dec 2026)\n- दिल्ली में साइबर ठगी का नया जाल, निवेश और UPI फ्रॉड पर पुलिस का एक्शन - शाह टाइम्स (शाह टाइम्स, Thu, 31 Dec 2026)\n- पीएम मोदी की उपलब्धियों पर कांग्रेस का पलटवार, खरगे ने गिनाईं 2026 की नाकामियां; महंगाई से पेपर लीक तक सरकार को घेरा - https://bhaskardigital.com/ (https://bhaskardigital.com/, Thu, 31 Dec 2026)\n- Fake Traffic Challan SMS: चालान के नाम पर साइबर ठगी, परिवहन मंत्रालय ने जारी की एडवाइजरी - IND24 (IND24, Thu, 31 Dec 2026)\n- 1 जनवरी 2027 से बदला बैंकिंग नियम: छोटे UPI पर SMS बंद, साइबर ठगी पर राहत - Insider Live (Insider Live, Fri, 01 Jan 2027)\n- महिलाओं को हर साल ₹40 हजार, युवाओं को नौकरी; अखिलेश यादव ने नए साल पर खोला वादों का पिटारा | News Track... - Newstrack (Newstrack, Fri, 01 Jan 2027)\n- VSSC में फर्जी नौकरी के नाम पर लाखों की ठगी, जांच सुस्त - Janta Se Rishta (Janta Se Rishta, Thu, 31 Dec 2026)\n- नए साल पर पटना में ट्रैफिक रूट बदला, नेहरू पथ पर ऑटो-बस पर रोक - Insider Live (Insider Live, Fri, 01 Jan 2027)\n- UP Election 2027: सपा से गठबंधन के सवाल पर 8 मिनट में सिमटी कांग्रेस की पीसी, सियासी अटकलें तेज - Jubilee Post (Jubilee Post, Thu, 31 Dec 2026)\n- महंगाई ने जनता को खून के आंसू रुलाए, साल के आखिरी दिन खरगे ने पीएम मोदी पर साधा निशाना - azadsipahi.in (azadsipahi.in, Thu, 31 Dec 2026)\n- Reserve Bank of India implements financial fraud reimbursement scheme in rare move for central banks - Korea JoongAng Daily (Korea JoongAng Daily, Sat, 02 Jan 2027)\n- Air India Alleges Rs 7 Cr Payroll Fraud Involving 85 Payments Across Seven Accounts - BW Businessworld (BW Businessworld, Sat, 02 Jan 2027)\n- TONBO IMAGING INDIA LTD Share Price - Upstox (Upstox, Fri, 01 Jan 2027)\n- India’s invisible traffic emergency - Mumbai Mirror (Mumbai Mirror, Fri, 01 Jan 2027)\n- Kia India Announces Price Hike of Up to 2% From January 1, 2027 - Autocar Professional (Autocar Professional, Fri, 01 Jan 2027)\n- Galaxy S27 Pro Launch Date Leak: 17 February, India Price - Geekman (Geekman, Fri, 01 Jan 2027)\n- 47 lakh private-sector jobs in 17 months: Is India's ₹1 lakh crore employment experiment working? - Business Today (Business Today, Sat, 02 Jan 2027)\n- Union Minister Ashwini Vaishnaw Emphasises the Need to Restore Trust in the Digital Ecosystem - www.pib.gov.in (www.pib.gov.in, Fri, 01 Jan 2027)\n- Air India registers FIR against former employees for 7.7-crore fraud - The Economic Times (The Economic Times, Fri, 01 Jan 2027)\n- Her grandfather nearly lost $2,000 to an online scam; now Indian-American teenager Tejasvi Manoj is helpi - The Times of India (The Times of India, Sat, 02 Jan 2027)\n- India, Canada need closer skills, vocational training cooperation to boost jobs: CICan - The Pioneer (The Pioneer, Fri, 01 Jan 2027)\n- Mumbai Indians Squad - Auction Tracker IPL 2027 - Cricbuzz (Cricbuzz, Fri, 01 Jan 2027)\n- India, Canada need closer skills, vocational training cooperation to boost jobs: CICan - Magzter (Magzter, Sat, 02 Jan 2027)\n- Active tech job openings in India rise 28% to 132,000 in Jan: Xpheno - Business Standard (Business Standard, Fri, 01 Jan 2027)\n- Gold price dip spurs buying in India and China - Mining.com (Mining.com, Fri, 01 Jan 2027)\n- Reserve Bank of India Updates Fraud Protection Norms With Zero Liability and Up to ₹25,000 Compensation - Kotak Neo (Kotak Neo, Fri, 01 Jan 2027)\n- Vivo T6 Lite 5G India Price leaked Ahead Janaury 5 Launch - TelecomTalk (TelecomTalk, Sat, 02 Jan 2027)\n- LEAP INDIA LIMITED Share Price - Upstox (Upstox, Fri, 01 Jan 2027)\n- STEAMHOUSE INDIA LIMITED Share Price - Upstox (Upstox, Fri, 01 Jan 2027)\n- INDIA INFRASPACE LTD. Share Price - Upstox (Upstox, Fri, 01 Jan 2027)\n- Crude oil prices retreat from highs, India's fuel price relief hinges on 2027 outlook - ET EnergyWorld (ET EnergyWorld, Fri, 01 Jan 2027)\n- How does India plan to tackle cyber threats and digital fraud? RBI Governor says, 'We have put in...' - Livemint (Livemint, Fri, 01 Jan 2027)",
+ "date": "2027-01-03",
+ "timings": [
+  [
+   0.0,
+   6.74
+  ],
+  [
+   6.74,
+   20.7465
+  ],
+  [
+   20.7465,
+   27.7965
+  ],
+  [
+   27.7965,
+   37.4965
+  ],
+  [
+   37.4965,
+   46.6965
+  ],
+  [
+   46.6965,
+   57.8565
+  ],
+  [
+   57.8565,
+   64.09649999999999
+  ],
+  [
+   64.09649999999999,
+   69.0865
+  ],
+  [
+   69.0865,
+   76.45649999999999
+  ]
+ ]
+}
