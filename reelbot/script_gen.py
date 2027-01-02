@@ -1,5 +1,5 @@
 """Pick today's live issue and write Bablu's script in the channel bible's voice."""
-import json, datetime
+import json, datetime, re
 from urllib.parse import quote
 from typing import List, Literal
 from pydantic import BaseModel, Field
@@ -229,8 +229,9 @@ never a teaser that sounds like something else: the hook states the real situati
 never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
 directly from it, so the flow is never broken. Keep the hook under 12 words.
 OPENING GLIMPSE (only when `need_to_know` is filled): scene 1 is then a glimpse of that point, and it is also the hook: one short, clear, catchy line by Bablu
-(under 12 words) that says the real risk, scam, deadline or money matter in plain words, e.g. "एक कॉल उठाया, और खाता खाली।" It gives the point, not the whole story,
-is accurate, and never sounds like an alarm or an advertisement ("सावधान", "ज़रूर देखें"). End it with <short pause>; scene 2 then starts the narration and picks up
+(under 12 words) that states the real risk, scam, deadline or money matter in plain words. EXACT FACT ONLY: say just what one of the headlines says, with nothing added,
+rounded up, generalised or exaggerated (if the headline says one man in Patna lost ₹4 lakh, the glimpse says that, not "खाता खाली"). It gives the point, not the whole story,
+and never sounds like an alarm or an advertisement ("सावधान", "ज़रूर देखें"). End it with <short pause>; scene 2 then starts the narration and picks up
 straight from it, so the story still flows. Copy it into `glimpse_line`. If there is no such point, leave both fields empty and open with the usual hook.
 SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuous story, hook and sign-off stay exactly as above):
 - Emotion: the reel triggers ONE clear emotion (humour, surprise, nostalgia, happiness or inspiration). Put it in `emotion`.
@@ -282,6 +283,7 @@ class FactCheck(BaseModel):
     caption_en: str = Field(description="English meaning of the (possibly rewritten) caption.")
     cover: CheckedCover = Field(description="The cover text after the same check.")
     pass_on_line: str = Field(description="The pass-it-on line exactly as it now stands in the lines. Empty string if there is none.")
+    glimpse_source: str = Field(description="The headline that states exactly what the opening glimpse says, copied exactly. Empty string if there is no glimpse or no headline states it.")
     changes: List[str] = Field(description="One short English note per change: what was wrong and what it became. Empty list if nothing changed.")
 
 def fact_check(reel: dict, research_notes: str) -> dict:
@@ -327,8 +329,10 @@ Check every line and sticker:
    (never leave a scene empty). If there is none, don't add one.
 5. COVER TEXT: the headline, sticker and punch line follow the same rules as the script. A number or amount on the cover must appear in the headlines;
    if you removed a number from the script, remove it from the cover too. Keep it punchy, and keep `highlight` a word from the headline.
-   If line 1 is an opening glimpse, it must state the risk, scam, deadline or money matter truthfully and in under 12 words, and line 2 must follow from it.
-6. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
+6. OPENING GLIMPSE: if there is one, line 1 may hold ONLY what one headline states: no added detail, no exaggeration, no general claim made from a single case,
+   no advice dressed up as news. Rewrite it to the exact fact in under 12 words (keep its <short pause>), with line 2 still following from it, and copy the headline that
+   states it into `glimpse_source`. If no headline states it, leave `glimpse_source` empty.
+7. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
 Return exactly {len(scenes)} lines, the caption and the cover text. Change as little as possible; if a line is fine, return it unchanged."""
     r = generate_text(
@@ -352,9 +356,28 @@ Return exactly {len(scenes)} lines, the caption and the cover text. Change as li
     reel["pass_on_line"] = fc.pass_on_line.strip()
     if (reel.get("glimpse_line") or "").strip():
         reel["glimpse_line"] = scenes[0]["line_hi"]
+        reel["glimpse_source"] = fc.glimpse_source.strip()
     reel["fact_check"] = fc.changes or ["No changes needed."]
     for ch in fc.changes:
         print("   fact check:", ch)
+    return reel
+
+def exact_glimpse(reel: dict, notes: str) -> dict:
+    """The opening glimpse stays only if it is exact fact: the fact check named the headline that states it, that headline
+    is really in the source, and so is every number in the line. Otherwise it is dropped and the narration starts at once."""
+    line = (reel.get("glimpse_line") or "").strip()
+    if not line:
+        return reel
+    flat = lambda t: " ".join(t.split()).lower()
+    numbers = lambda t: {str(int(n)) for n in re.findall(r"\d+", t.replace(",", ""))}   # \d and int() read Hindi digits too
+    source = flat(reel.get("glimpse_source") or "").lstrip("- ")
+    why = ("no headline states it" if not source or source not in flat(notes) else
+           "it has a number the headline does not" if numbers(line) - numbers(source) else "")
+    if why and len(reel["scenes"]) > 2:
+        print(f"   opening glimpse dropped ({why}): {line}")
+        reel["scenes"] = reel["scenes"][1:]
+        reel["glimpse_line"] = ""
+        reel.setdefault("fact_check", []).append(f"Opening glimpse dropped because {why}: {line}")
     return reel
 
 RANK_ATTEMPTS = 4
@@ -427,6 +450,7 @@ def make_script(today: str) -> dict:
     except Exception as e:
         print("fact check failed, keeping the script as written:", str(e)[:200])
         reel["fact_check"] = [f"Fact check failed: {str(e)[:150]}"]
+    reel = exact_glimpse(reel, notes)
     reel["topic_ranking"] = ranking
     reel["scenes"].append({
         "speaker": NARRATOR, "line_hi": SIGN_OFF_HI, "line_en": SIGN_OFF_EN,
