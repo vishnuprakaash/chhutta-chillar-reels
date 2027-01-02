@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from google.genai import types
 from .config import PROMPTS, DATA, SIGN_OFF_HI, SIGN_OFF_EN, NARRATOR
 from .gemini import generate_text
-from . import topics as T, topic_bank
+from . import topics as T, topic_bank, recency
 import os, time
 from .config import ROOT
 
@@ -49,6 +49,7 @@ class StoryPlan(BaseModel):
     why_it_matters: str = Field(description="Why it matters to an ordinary viewer.")
     takeaway: str = Field(description="The one practical takeaway.")
     helps_whom: str = Field(description="The specific people the takeaway would genuinely help, in English (e.g. 'people paying an EMI', 'parents of exam students'). Empty string if it isn't really useful to anyone specific; never force it.")
+    need_to_know: str = Field(description="The one point a viewer must know to avoid losing out: a risk, a scam, a deadline or a money matter, in English, exactly as the headlines support it. Empty string if the story has none; never force it.")
     closing_question: str = Field(description="The rhetorical closing question, in Devanagari.")
 
 class Reel(BaseModel):
@@ -65,6 +66,7 @@ class Reel(BaseModel):
     takeaway: str = Field(description="The one practical takeaway woven into the story (a money-saving tip, important info, something worth knowing), in English, as it appears in the script.")
     curiosity_fact: str = Field(description="The one 'most people don't know this' fact or real reason behind something used in the story, in English, with its source headline. Must be true and from the headlines or common knowledge.")
     pass_on_line: str = Field(description="The implicit pass-it-on line, copied exactly from the scenes (just before the conversation line), in Devanagari. Empty string if story_plan.helps_whom is empty.")
+    glimpse_line: str = Field(description="The opening glimpse, copied exactly from scene 1, in Devanagari. Empty string if story_plan.need_to_know is empty.")
     conversation_line: str = Field(description="The rhetorical conversation-starter line, copied from the LAST scene (just before the sign-off), in Devanagari.")
     cover: Cover = Field(description="The click-bait cover image for the Instagram grid.")
     hashtags: List[str] = Field(description="3 to 5 hashtags without spaces.")
@@ -104,12 +106,15 @@ def research(today: str) -> tuple[str, list]:
     notes = "\n".join(f"- {i['title']} ({i['source']}, {i['date'][:16]})" for i in items)
     if not notes:
         notes = "(No headlines could be fetched today. Write an evergreen reel from one of the pillars, with no claims about specific recent events.)"
-    return notes, [{"title": i["title"], "url": i["url"]} for i in items]
+    return notes, [{"title": i["title"], "url": i["url"], "date": i["date"]} for i in items]
 
 class TopicScore(BaseModel):
     topic: str = Field(description="The issue in one line, tied to a specific headline.")
     headline: str = Field(description="The headline it comes from, copied exactly.")
     pillar: str
+    evergreen: bool = Field(description="True only for an everyday habit, tip or life situation that is just as true any month and claims nothing recent. Anything tied to an event, decision, price, order, launch, viral post or case is false.")
+    search_words: str = Field(description="2 to 4 plain English words that news reports on exactly this issue would have in their headlines, e.g. 'UPI fraud refund' or 'bank app balance glitch'. No dates, no quotes.")
+    search_words_hi: str = Field(description="The same in Hindi, 2 to 4 Devanagari words as Hindi headlines write them.")
     relatability: int = Field(description="1-10: how directly it touches daily life of Hindi-speaking Indians aged 18-40.")
     emotion: int = Field(description="1-10: how strongly it can trigger one clear emotion (humour, surprise, nostalgia, happiness or inspiration).")
     usefulness: int = Field(description="1-10: how naturally one practical takeaway (money-saving tip, important info) fits into the story.")
@@ -131,11 +136,13 @@ WEIGHTS = {"relatability": 0.14, "shareability": 0.14, "comedy_potential": 0.14,
 
 def viral_score(c: dict) -> float:
     base = sum(c[k] * w for k, w in WEIGHTS.items())
+    base *= recency.factor(c.get("recency"))   # old news is pushed down (measured from real news dates)
     return round(base if c["safety"] >= 6 else base * 0.3, 2)   # unsafe topics sink to the bottom
 
-def rank_topics(today: str, research_notes: str) -> list:
+def rank_topics(today: str, research_notes: str, headlines: list = ()) -> list:
     bible = (PROMPTS / "channel_bible.md").read_text(encoding="utf-8")
     hist = _history()
+    dates = {h["title"].strip(): h.get("date", "") for h in headlines}
     used = [f"{h['date']}: {h['topic']}" for h in hist[-120:]]
     prompt = f"""{bible}
 
@@ -163,12 +170,16 @@ Viral reels here are ones people forward to the family WhatsApp group, tag a fri
         if past and sim >= 0.5:          # backstop in code: near-repeats can never win
             c["freshness"] = min(c["freshness"], 2)
             c["reason"] = f"Too close to {past['date']}: {past['topic']}. " + c["reason"]
+        if c["evergreen"]:
+            c.update(recency=None, recency_note="evergreen, no news date needed", latest="")
+        else:
+            c.update(recency.check(c["search_words"], today, c["search_words_hi"], c["headline"], dates.get(c["headline"].strip(), "")))
         c["viral_score"] = viral_score(c)
     if not cands:
         raise RuntimeError("topic ranking returned no candidates")
     cands.sort(key=lambda c: c["viral_score"], reverse=True)
     for c in cands:
-        print(f"   {c['viral_score']:>5}  {c['topic']}")
+        print(f"   {c['viral_score']:>5}  {c['topic']}  [recency {c['recency'] or '-'}: {c['recency_note']}]")
     return cands
 
 def write_script(today: str, research_notes: str, chosen: dict) -> Reel:
@@ -217,6 +228,10 @@ specific, slightly absurd statement or question about today's topic (a number, a
 never a teaser that sounds like something else: the hook states the real situation accurately,
 never "today let's talk about", never the channel name. The hook must also be the first sentence of the story: scene 2 continues
 directly from it, so the flow is never broken. Keep the hook under 12 words.
+OPENING GLIMPSE (only when `need_to_know` is filled): scene 1 is then a glimpse of that point, and it is also the hook: one short, clear, catchy line by Bablu
+(under 12 words) that says the real risk, scam, deadline or money matter in plain words, e.g. "एक कॉल उठाया, और खाता खाली।" It gives the point, not the whole story,
+is accurate, and never sounds like an alarm or an advertisement ("सावधान", "ज़रूर देखें"). End it with <short pause>; scene 2 then starts the narration and picks up
+straight from it, so the story still flows. Copy it into `glimpse_line`. If there is no such point, leave both fields empty and open with the usual hook.
 SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuous story, hook and sign-off stay exactly as above):
 - Emotion: the reel triggers ONE clear emotion (humour, surprise, nostalgia, happiness or inspiration). Put it in `emotion`.
 - Usefulness: weave ONE practical takeaway into the story itself (a money-saving tip, important info, something worth knowing), said in Bablu's voice, not as a lecture. Put it in `takeaway`.
@@ -230,7 +245,7 @@ SHAREABILITY CHECKLIST (on top of the satire, never replacing it; tone, continuo
 - Conversation starter: the LAST scene ends on a rhetorical line that invites people to answer, like "आपके साथ भी हुआ है ना?" or "आप किसकी तरफ हो?". Never "comment karo", "like", "share" or "follow". Copy it into `conversation_line`. The sign-off is added after it automatically.
 - Simplicity: plain language, one clear message, short and engaging.
 COVER: also fill `cover`, the click-bait cover for the Instagram grid: a layout, a short shocking headline with one highlighted word, a big sticker (a number or amount works best),
-a punch line, whose face and which expression (and a contrasting co-star for versus), and one prop. Previous covers: {recent_covers}. True to the reel, no real person's likeness, no name the reel keeps secret (Rule B), no false claim, no follow/like ask.
+a punch line, whose face and which expression (and a contrasting co-star for versus), and one prop. The face and the co-star must be characters who are seen in the scenes; use versus only if two are. Previous covers: {recent_covers}. True to the reel, no real person's likeness, no name the reel keeps secret (Rule B), no false claim, no follow/like ask.
 CAPTION: `caption_hi` follows the same shape as the story: what happened (who, who decided or paid, what each number is), the takeaway, the closing question.
 Total spoken length 45 to 65 seconds (about 110 to 160 Hindi words), before the sign-off.
 Write the way people in North Indian towns actually talk, not newspaper Hindi or shuddh Hindi.
@@ -286,6 +301,7 @@ HEADLINES (the only source of facts):
 TOPIC: {reel['topic']}
 STORY PLAN: {json.dumps(reel.get('story_plan', {}), ensure_ascii=False)}
 PASS-IT-ON LINE: {reel.get('pass_on_line') or 'none'}
+OPENING GLIMPSE (line 1, if any): {reel.get('glimpse_line') or 'none'}
 CAPTION: {reel.get('caption_hi', '')}  // {reel.get('caption_en', '')}
 COVER TEXT: {cover_text}
 SCRIPT ({len(scenes)} scenes, in order):
@@ -311,6 +327,7 @@ Check every line and sticker:
    (never leave a scene empty). If there is none, don't add one.
 5. COVER TEXT: the headline, sticker and punch line follow the same rules as the script. A number or amount on the cover must appear in the headlines;
    if you removed a number from the script, remove it from the cover too. Keep it punchy, and keep `highlight` a word from the headline.
+   If line 1 is an opening glimpse, it must state the risk, scam, deadline or money matter truthfully and in under 12 words, and line 2 must follow from it.
 6. Keep everything else exactly as it is: the hook, the continuous flow between lines, the speaker of each line, the voice,
    the length, <short pause> tags, the takeaway, and the rhetorical closing question in the last line.
 Return exactly {len(scenes)} lines, the caption and the cover text. Change as little as possible; if a line is fine, return it unchanged."""
@@ -333,6 +350,8 @@ Return exactly {len(scenes)} lines, the caption and the cover text. Change as li
     if fc.caption_hi.strip():
         reel["caption_hi"], reel["caption_en"] = fc.caption_hi, fc.caption_en
     reel["pass_on_line"] = fc.pass_on_line.strip()
+    if (reel.get("glimpse_line") or "").strip():
+        reel["glimpse_line"] = scenes[0]["line_hi"]
     reel["fact_check"] = fc.changes or ["No changes needed."]
     for ch in fc.changes:
         print("   fact check:", ch)
@@ -341,14 +360,14 @@ Return exactly {len(scenes)} lines, the caption and the cover text. Change as li
 RANK_ATTEMPTS = 4
 RANK_WAIT_S = int(os.getenv("RANK_RETRY_WAIT", "300"))   # 5 minutes between attempts
 
-def ranked_topics(today: str, notes: str, have_headlines: bool) -> list:
+def ranked_topics(today: str, notes: str, headlines: list) -> list:
     """Never an unscored topic: up to 4 ranking attempts, 5 minutes apart. An empty list means every attempt failed."""
-    if not have_headlines:
+    if not headlines:
         print("No headlines today, so nothing can be scored.")
         return []
     for i in range(1, RANK_ATTEMPTS + 1):
         try:
-            return rank_topics(today, notes)
+            return rank_topics(today, notes, headlines)
         except Exception as e:
             print(f"topic ranking attempt {i}/{RANK_ATTEMPTS} failed: {str(e)[:200]}")
             if i < RANK_ATTEMPTS:
@@ -372,7 +391,7 @@ def make_script(today: str) -> dict:
         notes, ranking, source = "\n".join(f"- {x}" for x in chosen["facts"]), [], "requested"
     else:
         notes, headlines = research(today)
-        ranking = ranked_topics(today, notes, bool(headlines))
+        ranking = ranked_topics(today, notes, headlines)
         source = "ranked"
     if source == "requested":
         pass

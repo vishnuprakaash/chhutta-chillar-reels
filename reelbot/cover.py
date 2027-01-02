@@ -109,22 +109,29 @@ def _paste_char(img, name, face, scale, head_x, head_y, flip=False):
     img.paste(spr, (int(head_x - spr.width / 2), int(head_y - hy)), spr)
     return spr
 
-def _pick(c, hist_prev):
-    layout = c.get("layout") if c.get("layout") in LAYOUTS else LAYOUTS[0]
+def _pick(c, hist_prev, layouts=LAYOUTS):
+    layout = c.get("layout") if c.get("layout") in layouts else layouts[0]
     face = c.get("face") if c.get("face") in FACES else "shocked"
     if hist_prev:   # never the same layout or face two covers in a row
         if layout == hist_prev.get("cover_layout"):
-            layout = LAYOUTS[(LAYOUTS.index(layout) + 1) % len(LAYOUTS)]
+            layout = layouts[(layouts.index(layout) + 1) % len(layouts)]
         if face == hist_prev.get("cover_face"):
             face = FACES[(FACES.index(face) + 1) % len(FACES)]
     return layout, face
 
+def reel_cast(reel):
+    """The characters seen in the reel, in order of appearance."""
+    return list(dict.fromkeys([c["name"] for s in reel.get("scenes", []) for c in s.get("characters", []) if c.get("name") in P.CHAR]
+                              + [s["speaker"] for s in reel.get("scenes", []) if s.get("speaker") in P.CHAR]))
+
 def build(reel, out_dir, prev=None):
     """prev: the previous history entry (to avoid repeating its layout and face)."""
     c = reel.get("cover") or {}
-    who = c.get("character") if c.get("character") in P.CHAR else NARRATOR
-    layout, face = _pick(c, prev)
-    co = c.get("co_star") if c.get("co_star") in P.CHAR and c.get("co_star") != who else ("Papa" if who != "Papa" else NARRATOR)
+    cast = reel_cast(reel) or [NARRATOR]        # the cover shows only characters who are in the reel
+    who = c.get("character") if c.get("character") in cast else (NARRATOR if NARRATOR in cast else cast[0])
+    others = [n for n in cast if n != who]
+    layout, face = _pick(c, prev, LAYOUTS if others else [x for x in LAYOUTS if x != "versus"])
+    co = c.get("co_star") if c.get("co_star") in others else (others[0] if others else who)
     co_face = c.get("co_star_face") if c.get("co_star_face") in P.EXPRESSIONS else "smug"
     if co_face == face:
         co_face = "smug" if face != "smug" else "angry"

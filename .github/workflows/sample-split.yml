@@ -3,13 +3,32 @@ on:
   push:
     branches: ["claude/project-thread-tafvnm"]
     paths: ["sample/request.json"]
+permissions:
+  contents: write
 jobs:
   sample:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
+          pip install -q -r requirements.txt
       - env:
-          G: ${{ secrets.GEMINI_API_KEY }}
-          A: ${{ secrets.CF_ACCOUNT_ID }}
-          T: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          TEXT_MODEL: gemini-3.6-flash              # spare the daily reel's own models
+          TTS_MODEL: gemini-3.8-flash-lite-tts
+          PYTHONUNBUFFERED: "1"
+        run: python sample/run.py
+      - if: always()
         run: |
-          for v in G A T; do [ -n "${!v}" ] && echo "$v is set" || echo "$v is MISSING"; done
+          git config user.name "chhutta-chillar-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf sample/out/build sample/out/take_*.wav sample/out/cover_bg.png
+          git add sample/out assets/characters && git commit -qm "Sample result" && git push -q || true

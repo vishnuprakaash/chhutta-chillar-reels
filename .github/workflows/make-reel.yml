@@ -53,6 +53,8 @@ jobs:
       - name: Make the reel (script, voice, frames, animation)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}   # free picture allowance for the split screen
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           REEL_DATE: ${{ github.event.inputs.date }}
           SCHEDULED: ${{ github.event.inputs.scheduled }}
           PYTHONUNBUFFERED: "1"   # show progress live, so a stuck step is visible in the log

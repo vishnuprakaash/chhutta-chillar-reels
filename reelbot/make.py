@@ -1,8 +1,8 @@
 """Daily job: script -> voice (first) -> frames -> animated reel. Writes out/<date>/."""
 import json, os, sys, datetime, zoneinfo
 from pathlib import Path
-from .config import DATA, ROOT, TZ, WATERMARK
-from . import script_gen, tts, video, topics, cover
+from .config import DATA, ROOT, TZ, WATERMARK, SPLIT_PICTURES
+from . import script_gen, tts, video, topics, cover, cartoon
 
 def caption_for(reel):
     seen, tags = set(), []
@@ -13,6 +13,25 @@ def caption_for(reel):
     tags = " ".join(tags)
     return (f"{reel['caption_hi']}\n{reel['caption_en']}\n\n"
             f"Satire, not news.\n\n{tags}")
+
+def animate(reel, timings, narration, out, today):
+    """Supplied footage on top if there is any; else cartoon pictures of the story (when turned on); else, or if the pictures
+    fail for any reason, the normal full screen."""
+    args = (reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"))
+    if reel.get("footage"):
+        reel["layout"] = "footage"
+        return video.build(*args, date=today, footage=str(ROOT / reel["footage"]))
+    if SPLIT_PICTURES:
+        try:
+            captions = [(i, *c) for i, (sc, (s, e)) in enumerate(zip(reel["scenes"], timings)) for c in video._chunks(sc["line_hi"], s, e)]
+            mp4 = video.build(*args, date=today, top=cartoon.build(reel, captions))
+            reel["layout"] = "pictures"
+            return mp4
+        except Exception as e:
+            reel["layout_note"] = f"Pictures failed, so this reel is full screen: {str(e)[:200]}"
+            print("::warning::" + reel["layout_note"])
+    reel["layout"] = "full"
+    return video.build(*args, date=today)
 
 def main():
     today = os.getenv("REEL_DATE") or datetime.datetime.now(zoneinfo.ZoneInfo(TZ)).date().isoformat()
@@ -36,8 +55,7 @@ def main():
     narration, timings = tts.narrate(reel["scenes"], str(out))
 
     print("3/3 Animate (code-drawn characters, lip sync from the voice)")
-    mp4 = video.build(reel["scenes"], timings, narration, str(out / "reel.mp4"), str(out / "build"), date=today,
-                      footage=str(ROOT / reel["footage"]) if reel.get("footage") else None)
+    mp4 = animate(reel, timings, narration, out, today)
 
     print("Cover image (also added as the last 0.2 s of the reel, used as the Instagram cover)")
     prev = sorted((e for e in topics.load() if e["date"] < today), key=lambda e: e["date"])

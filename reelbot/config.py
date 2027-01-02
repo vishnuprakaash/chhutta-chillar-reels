@@ -29,6 +29,11 @@ VOICES = {
     "Pinky": ("Achernar", "Warm and tired young Indian woman on a video call from a big city far away."),
 }
 
+# Split-screen cartoon pictures above Bablu. Off until Vishnu approves the sample (2 Jan 2027).
+SPLIT_PICTURES = os.getenv("SPLIT_PICTURES", "false").lower() == "true"
+# Where the pictures are set when the story has no place of its own.
+PICTURE_SETTING = "a mid-sized North Indian town, India"
+
 # 7:30 AM IST posting; Indian time is used for dates.
 TZ = "Asia/Kolkata"
 

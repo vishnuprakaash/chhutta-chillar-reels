@@ -44,6 +44,7 @@ Settings > Secrets and variables > Actions > **New repository secret**:
 | `IG_USER_ID` | the id from step 2.6 |
 | `TG_BOT_KEY` | the bot token from step 3.1 |
 | `TG_CHAT_ID` | your personal Telegram user id |
+| `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Cloudflare account ID and a Workers AI token, on the free plan, for the split-screen pictures (dash.cloudflare.com > Workers AI > Use REST API) |
 
 Optional repository variable (Variables tab): `AUTO_POST=false` holds reels for review.
 
