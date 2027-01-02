@@ -9,7 +9,7 @@ from .config import WATERMARK, NARRATOR
 W, H, FPS = 1080, 1920, 30
 CW, CH = int(W * 1.15), int(H * 1.15)
 FADE = 0.35
-# split screen (only when a reel comes with footage): footage on top, the narrator below
+# split screen (supplied footage or cartoon pictures): that on top, the narrator below
 TOP_H = 860
 BOT_H = H - TOP_H
 BOT_Y = 480                # where the lower panel is cut from the normal full-height frame
@@ -170,14 +170,16 @@ def split_filter(footage, total, ass):
             f"drawbox=x=0:y={TOP_H - 5}:w={W}:h=10:color=0xF8C840:t=fill,ass={ass},format=yuv420p[v]")
 
 # ---------- render ----------
-def build(scenes, timings, narration, out_mp4, work, date="", label="", footage=None):
+def build(scenes, timings, narration, out_mp4, work, date="", label="", footage=None, top=None):
+    """footage: a supplied clip, or top: a cartoon.Top, for the upper panel; with neither, the normal full screen."""
     import os
     os.makedirs(work, exist_ok=True)
     total = timings[-1][1]
-    if footage: scenes = split_scenes(scenes)
+    split = bool(footage or top)
+    if split: scenes = split_scenes(scenes)
     renders = [SceneRender(sc, i, s, e, date) for i, (sc, (s, e)) in enumerate(zip(scenes, timings))]
     mouth = mouth_track(narration)
-    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label, split=bool(footage))
+    ass = f"{work}/captions.ass"; write_ass(scenes, timings, ass, label, split=split)
     nframes = int(math.ceil(total * FPS))
     picture = (["-stream_loop", "-1", "-i", footage, "-filter_complex", split_filter(footage, total, ass), "-map", "[v]", "-map", "1:a"]
                if footage else ["-vf", f"ass={ass},format=yuv420p"])
@@ -199,7 +201,10 @@ def build(scenes, timings, narration, out_mp4, work, date="", label="", footage=
         if i > 0 and t - starts[i] < FADE:
             prev = render(i - 1, t)
             img = Image.blend(prev, img, (t - starts[i]) / FADE)
-        if footage: img = img.crop((0, BOT_Y, W, BOT_Y + BOT_H))
+        if split: img = img.crop((0, BOT_Y, W, BOT_Y + BOT_H))
+        if top:
+            both = Image.new("RGB", (W, H)); both.paste(top.frame(t), (0, 0)); both.paste(img, (0, TOP_H))
+            both.paste((248, 200, 64), (0, TOP_H - 5, W, TOP_H + 5)); img = both
         ff.stdin.write(img.tobytes())
         if f % (FPS * 10) == 0:
             print(f"   rendered {t:.0f}s / {total:.0f}s")

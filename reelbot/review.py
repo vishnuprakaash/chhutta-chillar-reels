@@ -10,7 +10,7 @@ def body(script_path, video_url):
                      for i, s in enumerate(r["scenes"], 1))
     claims = "\n".join(f"- {c}" for c in r["factual_claims"]) or "- none"
     rk = r.get("topic_ranking") or []
-    ranking = "\n".join(f"| {c['viral_score']} | {_c(c['topic'])} | {c['relatability']}/{c['shareability']}/{c['comedy_potential']}/{c.get('emotion','-')}/{c['strong_ending']}/{c.get('usefulness','-')}/{c.get('conversation','-')}/{c.get('curiosity','-')}/{c['freshness']}/{c['safety']} | {_c(c['reason'])} |" for c in rk) or ("| - | topic requested by Vishnu, not ranked | | |" if r.get("topic_source") == "requested" else "| - | ranking unavailable | | |")
+    ranking = "\n".join(f"| {c['viral_score']} | {_c(c['topic'])} | {c['relatability']}/{c['shareability']}/{c['comedy_potential']}/{c.get('emotion','-')}/{c['strong_ending']}/{c.get('usefulness','-')}/{c.get('conversation','-')}/{c.get('curiosity','-')}/{c['freshness']}/{c['safety']} | {c.get('recency') or '-'} | {_c(c['reason'])} {_c(c.get('recency_note', ''))} |" for c in rk) or ("| - | topic requested by Vishnu, not ranked | | | |" if r.get("topic_source") == "requested" else "| - | ranking unavailable | | | |")
     bank = (f"> **Ranking was unavailable, this is a saved runner-up** (scored on {rk[0].get('scored_on', '?')}).\n\n"
             if r.get("topic_source") == "bank" and rk else "")
     cap = open(script_path.replace("script.json", "caption.txt"), encoding="utf-8").read()
@@ -18,7 +18,8 @@ def body(script_path, video_url):
 **Cover image:** {video_url.replace("reel.mp4", "cover.jpg")}
 
 **Cover:** {(r.get('cover') or {}).get('headline', '')} / {(r.get('cover') or {}).get('sticker', '')} / {(r.get('cover') or {}).get('punch_line', '')}
-**Shareability:** emotion {r.get('emotion', '-')}; takeaway: {r.get('takeaway', '-')}; curiosity: {r.get('curiosity_fact', '-')}; helps: {(r.get('story_plan') or {}).get('helps_whom') or '-'}; pass-it-on line: {r.get('pass_on_line') or '-'}; ends on: {r.get('conversation_line', '-')}
+**Shareability:** emotion {r.get('emotion', '-')}; takeaway: {r.get('takeaway', '-')}; curiosity: {r.get('curiosity_fact', '-')}; helps: {(r.get('story_plan') or {}).get('helps_whom') or '-'}; pass-it-on line: {r.get('pass_on_line') or '-'}; ends on: {r.get('conversation_line', '-')}; opening glimpse: {_c(r.get('glimpse_line') or '-')}
+**Look:** {r.get('layout_note') or {'pictures': 'split screen, cartoon pictures on top', 'footage': 'split screen, supplied footage on top'}.get(r.get('layout'), 'full screen')}
 **Topic:** {r['topic']} ({r['pillar']})
 **Why today:** {r['why_today']}
 **Check before approving:** {r['risk_notes']}
@@ -28,8 +29,8 @@ Add the label **approved** to this issue (GitHub app: open the issue, tap Labels
 To skip today, close the issue.
 
 ### Topic ranking (viral potential)
-| Score | Topic | Relatable/Share/Funny/Emotion/Ending/Useful/Talk/Curious/Fresh/Safe | Why |
-|---|---|---|---|
+| Score | Topic | Relatable/Share/Funny/Emotion/Ending/Useful/Talk/Curious/Fresh/Safe | Recent | Why |
+|---|---|---|---|---|
 {ranking}
 
 ### Script

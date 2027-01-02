@@ -2,7 +2,7 @@
 Used only when the topic ranking fails all its attempts, so a reel is never made on an unscored topic. No extra Gemini calls."""
 import datetime, json
 from .config import DATA
-from . import topics as T
+from . import topics as T, recency
 
 BANK = DATA / "topic_bank.json"
 MAX_ITEMS, MAX_AGE_DAYS, MIN_FRESHNESS, MAX_SIMILARITY = 12, 3, 6, 0.5
@@ -22,7 +22,7 @@ def update(ranking, today):
     chosen = ranking[0]["topic"] if ranking else None
     bank = [c for c in _recent(load(), today) if c["topic"] != chosen]
     for c in ranking[1:]:
-        if c["freshness"] >= MIN_FRESHNESS and c["safety"] >= 6 and all(b["topic"] != c["topic"] for b in bank):
+        if c["freshness"] >= MIN_FRESHNESS and c["safety"] >= 6 and (c.get("recency") or 10) >= recency.MIN and all(b["topic"] != c["topic"] for b in bank):
             bank.append({**c, "scored_on": today})
     bank.sort(key=lambda c: c["viral_score"], reverse=True)
     _save(bank[:MAX_ITEMS])
