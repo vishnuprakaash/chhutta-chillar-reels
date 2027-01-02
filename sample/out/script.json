@@ -1,0 +1,335 @@
+{
+ "topic": "बार-बार ट्रैफिक चालान कटने पर गाड़ियों के इंश्योरेंस प्रीमियम में बढ़ोतरी का नया प्रस्ताव",
+ "pillar": "System and roads",
+ "why_today": "नए प्रस्ताव के तहत बार-बार चालान कटने और ट्रैफिक नियम तोड़ने पर मोटर इंश्योरेंस का प्रीमियम 2% तक बढ़ाने की बात कही गई है।",
+ "factual_claims": [
+  "बार-बार ट्रैफिक चालान कटने और नियम तोड़ने पर मोटर बीमा प्रीमियम 2% तक बढ़ाने का नया प्रस्ताव लाया गया है - Amar Ujala"
+ ],
+ "risk_notes": "none",
+ "story_plan": {
+  "who": "गाड़ी चलाने वाले आम नागरिक और वाहन मालिक।",
+  "what_happened": "ट्रैफिक नियम बार-बार तोड़ने पर केवल चालान की रकम नहीं, बल्कि गाड़ी के सालाना इंश्योरेंस का प्रीमियम भी 2% तक बढ़ाने का प्रस्ताव पेश हुआ है।",
+  "who_decided_or_paid": "संबंधित नियामक प्राधिकरण और सरकार द्वारा यह प्रस्ताव लाया जा रहा है, जिसका भुगतान गाड़ी मालिकों को करना होगा।",
+  "why_it_matters": "रेड लाइट जंप करने या बिना हेलमेट गाड़ी चलाने का असर अब सीधे आपके सालाना इंश्योरेंस बजट पर पड़ेगा।",
+  "takeaway": "ट्रैफिक नियमों का पालन करें और पेंडिंग चालान समय पर भरें ताकि बीमा रिन्यूअल के समय अतिरिक्त प्रीमियम का झटका न लगे।",
+  "helps_whom": "रोज़ कार या बाइक से दफ़्तर और काम पर जाने वाले लोग",
+  "need_to_know": "बार-बार चालान कटा तो गाड़ी का बीमा प्रीमियम 2% तक बढ़ सकता है!",
+  "closing_question": "वैसे आपके शहर में चालान हेलमेट न पहनने पर कटता है या गड्ढा बचाने के चक्कर में?"
+ },
+ "scenes": [
+  {
+   "speaker": "Bablu",
+   "line_hi": "[Bablu] बार-बार ट्रैफिक चालान कटा, तो गाड़ी का मोटर बीमा प्रीमियम भी बढ़ सकता है!",
+   "line_en": "If you get repeated traffic fines, your motor insurance premium could also go up!",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "shocked"
+    }
+   ],
+   "on_screen_text": "+2% बीमा प्रीमियम",
+   "motion": "still"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "[Bablu] अब तक तो चालान का डर सिर्फ चौराहे वाले पुलिस अंकल का होता था, पर अब बीमा कंपनियां भी कैलकुलेटर लेकर बैठ गई हैं।",
+   "line_en": "Until now, traffic fines were only feared because of the cop at the square, but now insurance companies are sitting ready with calculators.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Papa",
+   "line_hi": "[Papa] बबलू, मैंने तो गड्ढे से बचने के लिए गलत दिशा में गाड़ी मोड़ी थी, उसका भी बीमा प्रीमियम बढ़ेगा क्या?",
+   "line_en": "Bablu, I took the wrong side just to avoid a pothole, will my insurance premium increase for that too?",
+   "location": "living_room",
+   "characters": [
+    {
+     "name": "Papa",
+     "expression": "annoyed"
+    },
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "pan_right"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "[Bablu] नया प्रस्ताव यही कहता है कि जितने ज्यादा चालान, उतना महंगा आपकी बाइक या कार का सालाना बीमा।",
+   "line_en": "The new proposal says the more traffic fines you get, the more expensive your bike or car's annual insurance will be.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "still"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "[Bablu] वैसे नियम मानना तो सेफ्टी के लिए होना चाहिए, पर अब जेब पर डबल ताला लग रहा है।",
+   "line_en": "Of course, following rules should be for safety, but now there's a double lock on your pocket.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "smug"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "[Bablu] इसलिए अपनी गाड़ी के पेंडिंग चालान समय पर भरिए और नियम मानिए, ताकि बीमे का रिन्यूअल बजट न बिगड़े।",
+   "line_en": "So clear your vehicle's pending fines on time and follow rules, so your insurance renewal budget doesn't get ruined.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "neutral"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "still"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "[Bablu] रोज़ गाड़ी से दफ्तर भागने वाले दोस्तों को ये चालान और बीमे का नया गणित ज़रूर समझ लेना चाहिए।",
+   "line_en": "Friends who rush to office on their vehicles every day should definitely understand this new fine-and-insurance math.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "[Bablu] वैसे आपके शहर में चालान हेलमेट न पहनने पर कटता है या गड्ढा बचाने के चक्कर में?",
+   "line_en": "By the way, in your city, do fines happen for not wearing a helmet or while trying to dodge potholes?",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "deadpan"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "push_in"
+  },
+  {
+   "speaker": "Bablu",
+   "line_hi": "ये सब छुट्टा चिल्लर है भाई... <short pause> पर जोड़ोगे तो काम आएगा। कल फिर गिनेंगे।",
+   "line_en": "It's all just loose change, brother... but add it up and it comes in handy. We'll count again tomorrow.",
+   "location": "shop",
+   "characters": [
+    {
+     "name": "Bablu",
+     "expression": "smile"
+    }
+   ],
+   "on_screen_text": "",
+   "motion": "push_in"
+  }
+ ],
+ "caption_hi": "बार-बार चालान कटने पर अब गाड़ी का इंश्योरेंस प्रीमियम 2% तक बढ़ाने का नया प्रस्ताव आया है。\nअपने पेंडिंग चालान समय पर साफ रखें ताकि सालाना बीमे का रिन्यूअल महंगा न पड़े。\nवैसे आपके शहर में चालान हेलमेट न पहनने पर कटता है या गड्ढा बचाने के चक्कर में?",
+ "caption_en": "A new proposal suggests increasing motor insurance premiums by up to 2% for repeat traffic violations.\nKeep your pending fines clear on time so your annual insurance renewal doesn't become expensive.\nBy the way, in your city, do fines happen for not wearing a helmet or while trying to dodge potholes?",
+ "emotion": "humour",
+ "takeaway": "Clear pending traffic fines on time and drive carefully so repeat challans don't increase your yearly motor insurance renewal cost.",
+ "curiosity_fact": "Under new proposed traffic rules linking violations to insurance, repeat traffic offenders could face up to a 2% penalty increase on their motor insurance premiums.",
+ "pass_on_line": "रोज़ गाड़ी से दफ्तर भागने वाले दोस्तों को ये चालान और बीमे का नया गणित ज़रूर समझ लेना चाहिए।",
+ "glimpse_line": "[Bablu] बार-बार ट्रैफिक चालान कटा, तो गाड़ी का मोटर बीमा प्रीमियम भी बढ़ सकता है!",
+ "conversation_line": "वैसे आपके शहर में चालान हेलमेट न पहनने पर कटता है या गड्ढा बचाने के चक्कर में?",
+ "cover": {
+  "layout": "reveal",
+  "headline": "चालान कटा तो बीमा महंगा!",
+  "highlight": "बीमा",
+  "sticker": "+2% प्रीमियम",
+  "punch_line": "ट्रैफिक पुलिस के साथ अब बीमा कंपनी भी!",
+  "character": "Bablu",
+  "face": "shocked",
+  "co_star": "Papa",
+  "co_star_face": "annoyed",
+  "prop": "form"
+ },
+ "hashtags": [
+  "#TrafficRules",
+  "#ChallanNews",
+  "#CarInsurance",
+  "#ChhuttaChillar",
+  "#CivicSense"
+ ],
+ "topic_source": "ranked",
+ "glimpse_source": "ट्रैफिक नियम: लापरवाही की तो महंगा पड़ेगा वाहन बीमा, बार-बार चालान कटने पर देना होगा 2% तक अधिक प्रीमियम",
+ "glimpse_status": [
+  "proposed",
+  "proposed"
+ ],
+ "fact_check": [
+  "No changes needed."
+ ],
+ "topic_ranking": [
+  {
+   "topic": "बार-बार ट्रैफिक चालान कटने पर गाड़ियों के इंश्योरेंस प्रीमियम में भारी बढ़ोतरी का नया प्रस्ताव",
+   "headline": "ट्रैफिक नियम तोड़ना पड़ेगा और महंगा: बार-बार चालान कटने पर बढ़ेगा मोटर बीमा प्रीमियम, क्या है नया प्रस्ताव?",
+   "pillar": "System and roads",
+   "evergreen": false,
+   "search_words": "traffic challan insurance premium",
+   "search_words_hi": "ट्रैफिक चालान इंश्योरेंस प्रीमियम",
+   "relatability": 9,
+   "emotion": 8,
+   "usefulness": 9,
+   "conversation": 8,
+   "curiosity": 8,
+   "shareability": 9,
+   "comedy_potential": 9,
+   "strong_ending": 8,
+   "freshness": 10,
+   "safety": 10,
+   "hook_idea": "अब हेलमेट ना पहनने पर चालान तो कटेगा ही... गाड़ी की किश्त से महंगा बीमा भी होगा!",
+   "reason": "Directly impacts every vehicle owner driving on Indian roads, mixing rule satire with pocket pinch.",
+   "recency": 10,
+   "recency_note": "latest report 1 day(s) ago, 44 in the last 7 days",
+   "latest": "हेलमेट-सीट बेल्ट नहीं पहना तो बीमा भी महंगा होगा, ट्रैफिक नियम तोड़ने पर 2% तक बढ़ेगा प्रीमियम - First India News",
+   "viral_score": 8.8
+  },
+  {
+   "topic": "रेलवे टिकट बुकिंग सिस्टम में बदलाव और 1 मिनट में 1.5 लाख टिकट बुक होने का नया दावा",
+   "headline": "रेलवे टिकट बुकिंग में होने जा रहा बड़ा बदलाव, जून से शुरू होगा नया रिजर्वेशन सिस्टम; हर मिनट बुक होंगी 1.50",
+   "pillar": "System and roads",
+   "evergreen": false,
+   "search_words": "railway ticket booking system",
+   "search_words_hi": "रेलवे टिकट बुकिंग सिस्टम",
+   "relatability": 9,
+   "emotion": 8,
+   "usefulness": 8,
+   "conversation": 9,
+   "curiosity": 9,
+   "shareability": 9,
+   "comedy_potential": 8,
+   "strong_ending": 8,
+   "freshness": 10,
+   "safety": 10,
+   "hook_idea": "रेलवे कह रहा है अब 1 मिनट में 1.5 लाख टिकट बुक होंगे... पर 10:01 बजे वेटिंग 200 ही मिलेगी!",
+   "reason": "Tatkal ticket struggles touch millions of middle-class travellers daily.",
+   "recency": 10,
+   "recency_note": "latest report 1 day(s) ago, 71 in the last 7 days",
+   "latest": "रेलवे के 40 साल पुराने टिकट बुकिंग सिस्टम की जल्द ही जगह लेगा नया सिस्टम | नए सिस्टम में अगस्त 2026 से मूव कर रहा है रेलवे | Inshorts - Inshorts",
+   "viral_score": 8.74
+  },
+  {
+   "topic": "राशन कार्ड धारकों को मुफ्त 5 लाख का इलाज मिलने का नियम और आयुष्मान कार्ड का पचड़ा",
+   "headline": "यूपी में राशन कार्ड है तो आज से मिलेगा 5 लाख तक मुफ्त इलाज, जानें आयुष्मान कार्ड बनवाने के लिए कहां और कैसे करें आवेदन",
+   "pillar": "Mehngai and pocket",
+   "evergreen": false,
+   "search_words": "ration card ayushman card 5 lakh",
+   "search_words_hi": "राशन कार्ड आयुष्मान कार्ड 5 लाख",
+   "relatability": 9,
+   "emotion": 7,
+   "usefulness": 9,
+   "conversation": 8,
+   "curiosity": 7,
+   "shareability": 9,
+   "comedy_potential": 7,
+   "strong_ending": 8,
+   "freshness": 10,
+   "safety": 10,
+   "hook_idea": "सरकार 5 लाख का मुफ़्त इलाज दे रही है, पर साइबर कैफ़े वाला फ़ॉर्म भरने के ₹200 मांग रहा है!",
+   "reason": "Highly practical welfare scheme info mixed with daily cyber café realities.",
+   "recency": 10,
+   "recency_note": "latest report 2 day(s) ago, 47 in the last 7 days",
+   "latest": "राशन कार्ड वालों की बल्ले-बल्ले! अब 2.04 करोड़ परिवारों को मिलेगा 5 लाख रुपये तक का मुफ्त इलाज - UPUKLive",
+   "viral_score": 8.36
+  },
+  {
+   "topic": "सरकारी भर्ती परीक्षाओं में विवाद के बाद IIT और IIM प्रोफ़ेसर्स की जांच कमेटी गठित होना",
+   "headline": "TGT-PGT विवाद... CM योगी ने बुलाई मीटिंग, जांच के लिए बनेगी कमेटी, IIT कानपुर, IIM लखनऊ और BHU के प्रोफेसर्स होंगे शामिल",
+   "pillar": "Jobs and exams",
+   "evergreen": false,
+   "search_words": "tgt pgt exam committee iit",
+   "search_words_hi": "टीजीटी पीजीटी परीक्षा कमेटी",
+   "relatability": 9,
+   "emotion": 8,
+   "usefulness": 7,
+   "conversation": 9,
+   "curiosity": 8,
+   "shareability": 8,
+   "comedy_potential": 8,
+   "strong_ending": 9,
+   "freshness": 9,
+   "safety": 8,
+   "hook_idea": "टीचर भर्ती के सवाल सही हैं या गलत, अब यह तय करने के लिए IIT और IIM के प्रोफ़ेसर बैठेंगे!",
+   "reason": "Connects deeply with student exam culture and government job aspirant pain.",
+   "recency": 10,
+   "recency_note": "latest report 1 day(s) ago, 50 in the last 7 days",
+   "latest": "प्रयागराज में UPESSC भर्ती परीक्षाओं के खिलाफ छात्रों का आंदोलन तेज, 5 सदस्यीय कमेटी के ऐलान के बाद भी री-एग्जाम की मांग पर अड़े अभ्यर्थी - ETV Bharat",
+   "viral_score": 8.36
+  },
+  {
+   "topic": "RBI द्वारा 10, 20 और 100 रुपये के नए नोट जारी करने का ऐलान",
+   "headline": "RBI का ऐलान: जल्द बाजार में आएंगे 10 और 20 रुपये के नए नोट, 100 रुपये के नोट पर भी होगा खास बदलाव",
+   "pillar": "Mehngai and pocket",
+   "evergreen": false,
+   "search_words": "rbi new notes 10 20",
+   "search_words_hi": "आरबीआई नए नोट 10 20",
+   "relatability": 8,
+   "emotion": 7,
+   "usefulness": 7,
+   "conversation": 8,
+   "curiosity": 9,
+   "shareability": 8,
+   "comedy_potential": 9,
+   "strong_ending": 7,
+   "freshness": 10,
+   "safety": 10,
+   "hook_idea": "RBI 10 रुपये का नया नोट ला रहा है... पर मेरी दुकान पर लोग आज भी टेप लगा पुराना नोट ही चिपकाते हैं!",
+   "reason": "Fits Bablu's kirana shop setup perfectly with change and currency nostalgia.",
+   "recency": 10,
+   "recency_note": "latest report 1 day(s) ago, 152 in the last 7 days",
+   "latest": "नए साल में बदलेंगे 10 और 20 रुपये के नोट? RBI ने बताया क्या होगा नया, पुराने नोटों पर भी दिया अपडेट - divyakirti.com",
+   "viral_score": 8.24
+  },
+  {
+   "topic": "साल 2027 में बिना त्योहारों के भी 76 दिन बैंक बंद रहने की वायरल हॉलिडे लिस्ट",
+   "headline": "Bank Holidays 2027: बिना त्योहारों के ही 76 दिन बंद रहेंगे बैंक! नोट कर लें सभी तारीखें; जनवरी से दिसंबर तक पूरी लिस्ट",
+   "pillar": "System and roads",
+   "evergreen": false,
+   "search_words": "bank holidays 2027 list",
+   "search_words_hi": "बैंक हॉलिडे 2027 लिस्ट",
+   "relatability": 8,
+   "emotion": 7,
+   "usefulness": 8,
+   "conversation": 8,
+   "curiosity": 8,
+   "shareability": 9,
+   "comedy_potential": 8,
+   "strong_ending": 7,
+   "freshness": 9,
+   "safety": 10,
+   "hook_idea": "नए साल में बैंक 76 दिन बंद रहेंगे... और बाकी दिन हम पासबुक प्रिंट कराने की लाइन में रहेंगे!",
+   "reason": "Bank holiday lists are hugely shared on family WhatsApp groups every new year.",
+   "recency": 10,
+   "recency_note": "latest report 1 day(s) ago, 119 in the last 7 days",
+   "latest": "Saturday bank holiday: Are banks open or closed today, January 2, 2027? - The Economic Times",
+   "viral_score": 8.12
+  }
+ ],
+ "research_notes": "- 'अब कोई उम्मीद नहीं...', गुरेज़ हिमस्खलन की चपेट में आए लोगों के परिजन क्यों कर रहे प्रदर्शन - BBC (BBC, Sat, 02 Jan 2027)\n- हिमाचल में पारा माइनस 10.8°, राजस्थान में माइनस 2.1°: यूपी के 25 शहरों में घना कोहरा, एमपी में 22 दिन शीतलह... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- कांग्रेस ने सपा का 44 सीटों वाला ऑफर रिजेक्ट किया, राजेंद्र पाल गौतम बोले- 403 सीटों पर चल रही तैयारी - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- शेख हसीना के मुद्दे पर PAK को भारत ने धोया, MEA ने कहा- पूरी तरह खारिज करते हैं - AajTak (AajTak, Fri, 01 Jan 2027)\n- TGT-PGT विवाद... CM योगी ने बुलाई मीटिंग, जांच के लिए बनेगी कमेटी, IIT कानपुर, IIM लखनऊ और BHU के प्रोफेसर्स होंगे शामिल - AajTak (AajTak, Fri, 01 Jan 2027)\n- रेलवे टिकट बुकिंग में होने जा रहा बड़ा बदलाव, जून से शुरू होगा नया रिजर्वेशन सिस्टम; हर मिनट बुक होंगी 1.50 - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- CM Kamal Yojana: दूसरी किस्त के ₹10000 चाहिए? ट्रेनिंग नियमों में सरकार ने दी छूट - AajTak (AajTak, Fri, 01 Jan 2027)\n- 'महिलाओं को 40 हजार रुपये देंगे', अखिलेश यादव का बड़ा ऐलान, 'सीएम कमल योजना' के जवाब में की घोषणा - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- नए साल पर योगी सरकार का बड़ा एलान, पेंशन में 50% की बढ़ोतरी; 2 करोड़ से ज्यादा परिवारों को ₹5 लाख का मुफ्त इलाज - Jagran (Jagran, Fri, 01 Jan 2027)\n- 7 साल 8 महीने बाद एक मंच पर होंगे CM योगी और बृजभूषण, गोंडा की राष्ट्रकथा पर सबकी नजर - AajTak (AajTak, Sat, 02 Jan 2027)\n- दिल्ली के कालकाजी मंदिर में नए साल पर उमड़ी भीड़, धक्का-मुक्की से टूटे बैरिकेड; बड़ा हादसा टला - Jagran (Jagran, Fri, 01 Jan 2027)\n- मोहम्मद शमी ने आपको हराने की चुनौती दी है, इस सवाल के जवाब पर हसीन जहां ने कहा-वो अहंकारी इंसान है - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- CM योगी ने मुरादाबाद में युवाओं को वितरित की स्कूटी-टैबलेट, बोले- अब माफिया का राज नहीं - AajTak (AajTak, Fri, 01 Jan 2027)\n- 'पड़ोसी देश करना चाहता है कंट्रोल', मालदीव के राष्ट्रपति मुइज़्ज़ू के इस बयान पर भारत ने क्या कहा - BBC (BBC, Sat, 02 Jan 2027)\n- RBI का ऐलान: जल्द बाजार में आएंगे 10 और 20 रुपये के नए नोट, 100 रुपये के नोट पर भी होगा खास बदलाव - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- नए साल पर बैंक ऑफ महाराष्ट्र कस्टमर्स का बैलेंस जीरो: बैंक बोला- किसी खाते से रकम नहीं कटी, सिस्टम अपडेट नह... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- नए साल पर बांग्लादेश के PM ने भारत के प्रधानमंत्री से की बड़ी अपील, पीएम मोदी ने भी दिया जवाब - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- वेलकम 2027, बाय-बाय 2026... दुनियाभर में नए साल की धूम, हर तरफ जश्न - AajTak (AajTak, Thu, 31 Dec 2026)\n- यूपी: नई सूची में साथी दलों का 138 सीटों पर दावा, भाजपा सिर्फ इतनी सीटें देगी, चलेगी कैंची; कब होगा बंटवारा? - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- सबरीमाला से लौट रहे 7 श्रद्धालुओं की जिंदा जलकर मौत: इनमें 2 बच्चे भी; बाइक बचाने को कंटेनर डिवाइडर से टकरा... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- 12 महीनों में चलेंगी 24 अमृत भारत ट्रेनें, टिकट बुकिंग सिस्टम बदला, 2027 में क्या होंगे पांच बड़े बदलाव? - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- दिल्ली में UCC की तैयारी तेज, CM रेखा ने गठित की कमेटी; पूर्व जस्टिस रंजना प्रकाश देसाई को मिली कमान - Jagran (Jagran, Fri, 01 Jan 2027)\n- परिसीमन आयोग ने शुरू किया काम, लोकसभा और विधानसभा के 5-5 सदस्यों के लिए लिखा पत्र - ABP News (ABP News, Fri, 01 Jan 2027)\n- भारत का रक्षा उत्पादन 1.78 लाख करोड़ रुपये के रिकॉर्ड स्तर पर पहुंचा, 80 से अधिक देशों को हो रहा निर्यात - Jagran (Jagran, Fri, 01 Jan 2027)\n- आसाराम की पत्नी लक्ष्मीदेवी का निधन, हार्ट की बीमारी से जूझ रही थीं - AajTak (AajTak, Fri, 01 Jan 2027)\n- रेलवे में नई समय सारिणी लागू: 58 ट्रेनों के समय में बदलाव, 52 अब देर से चलेंगी; यात्रा से पहले देख लें समय - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- उपराष्ट्रपति सीपी राधाकृष्णन 2 जनवरी को आएंगे जबलपुर, नारी शक्ति वर्ष 2027 का करेंगे शुभारंभ - Navbharat Live (Navbharat Live, Fri, 01 Jan 2027)\n- यूपी में ओवैसी और चंद्रशेखर का मोर्चा कितना कामयाब होगा, स्थानीय दलित-मुसलमान क्या कह रहे हैं?- ग्राउंड रिपोर्ट - BBC (BBC, Thu, 31 Dec 2026)\n- Bank Holidays 2027: बिना त्योहारों के ही 76 दिन बंद रहेंगे बैंक! नोट कर लें सभी तारीखें; जनवरी से दिसंबर तक पूरी लिस्ट - Livemint (Livemint, Fri, 01 Jan 2027)\n- राजस्थान के सांवलिया जी में लोगों का सैलाब: एमपी के महाकाल मंदिर में 10 लाख लोग आ सकते हैं; काशी विश्वनाथ म... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- MP- सरकारी दफ्तरों की नई टाइमिंग का रियलिटी चेक: मंत्रालय से कई सीनियर अफसर नदारद, मुरैना में CMO गायब; जबल... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- लखनऊ में UGC के खिलाफ प्रदर्शन, पुलिस से झड़प-धक्का-मुक्की: बैरिकेडिंग तोड़ी, सड़क पर लेटे; 2 किमी लंबा जाम लगा - Dainik Bhaskar (Dainik Bhaskar, Thu, 31 Dec 2026)\n- नए साल के पहले दिन कांपी बिहार की धरती, लखीसराय में 3.7 तीव्रता का भूकंप; जमुई तक दहशत - Jagran (Jagran, Fri, 01 Jan 2027)\n- 'यमराज बोले- गलत आदमी उठा लाए...' डॉक्टरों ने मृत घोषित किया, अगली सुबह जिंदा हो गए पुजारी, किया यमलोक से लौटने का दावा - AajTak (AajTak, Fri, 01 Jan 2027)\n- रायपुर में नाले में गिरी कार, 2 की मौत: न्यू ईयर का जश्न मनाकर लौट रहे थे, अंधेरे के कारण बिगड़ा बैलेंस; 2 ... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- दिल्ली: रूममेट और लड़की, जेएनयू छात्र रवि के कत्ल में नया खुलासा, कातिल को पसंद नहीं थी ये बात; इसलिए मार डाला - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- 1 जनवरी को अपडेट हुआ LPG का रेट? चेक करें कहीं बढ़े तो नहीं दाम - ABP News (ABP News, Fri, 01 Jan 2027)\n- 'सीएम कमल योजना' की गलत सूचनाएं फैलाने वाले 86 लोगों पर FIR दर्ज, डीप फेक वीडियो का मामला - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- तनाव के बीच भारत-पाकिस्तान ने उठाया बड़ा कदम, एक-दूसरे को सौंपी परमाणु प्रतिष्ठानों की लिस्ट - India TV Hindi (India TV Hindi, Fri, 01 Jan 2027)\n- न खाना, न शराब, न पार्टी... मुंबई के सहारा स्टार होटल में नए साल के जश्न पर भारी बवाल - Jagran (Jagran, Fri, 01 Jan 2027)\n- 'मेरे माथे पर नमाज के निशान का भी करें सम्मान', तिलक टिपप्णी पर आजम खान का बयान - Jagran (Jagran, Fri, 01 Jan 2027)\n- दिल्ली से चलेंगी 200 नई ट्रेनें, गाजियाबाद से गुरुग्राम तक 6 टर्मिनलों पर होगा काम, यात्रियों को रेलवे का न्यू ईयर पर गिफ्ट - NDTV India (NDTV India, Fri, 01 Jan 2027)\n- article | आईएएस हरेन्द्र नारायण ग्वालियर कलेक्टर होंगे - Sandhyadesh (Sandhyadesh, Fri, 01 Jan 2027)\n- बेडरूम की टाइलों में हो रही थी हलचल, फर्श तोड़ा तो अंदर से फन फैलाए निकला नाग-नागिन का जोड़ा... परिवार के उड़े होश - AajTak (AajTak, Fri, 01 Jan 2027)\n- पहलगाम हमले में हाफिज सईद पर ट्रायल शुरू, पाकिस्तान में बैठे आतंकियों पर भी मुकदमा - ABP News (ABP News, Fri, 01 Jan 2027)\n- यूपी विधान परिषद चुनाव: सभी 12 सदस्य निर्विरोध निर्वाचित, भाजपा के नौ और सपा के तीन उम्मीदवार जीते - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)\n- वर्दी में हनुमान भजन गाना पड़ा भारी, सस्पेंड कांस्टेबल बोले-‘गलती थी तो बुलाकर समझा देते’ - India TV Hindi (India TV Hindi, Thu, 31 Dec 2026)\n- पाकिस्तान की चेतावनी, 'अगली बार भारत के साथ युद्ध हुआ तो अंजाम गंभीर होगा', चीन-अमेरिका के साथ दोस्ती पर क्या कहा - BBC (BBC, Fri, 01 Jan 2027)\n- बिहार के CM सम्राट के पास नहीं है अपना घर, लेकिन रखते हैं राइफल और रिवॉल्वर - Prabhat Khabar (Prabhat Khabar, Fri, 01 Jan 2027)\n- वाराणसी के घाट पर न्यूड होकर तंत्र साधने करने वाले विदेशी कपल गिरफ्तार, पास नरमुंड और हड्डियां मिलीं - Jagran (Jagran, Fri, 01 Jan 2027)\n- नए साल में यूपी के लोगों के लिए बड़ी खुशखबरी, जनवरी में 10 प्रतिशत तक कम आएगा बिजली बिल - Jagran (Jagran, Thu, 31 Dec 2026)\n- राजस्थान-साल के पहले दिन कड़ाके की ठंड: पारा-2.4 डिग्री, बर्फ भी जमी, कई जिले शीतलहर की चपेट में - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- पति दो साल से स्पेन में था, मायके में रह रही थी 32 साल की कोमल... पिता ने शराब की बोतल से कर दी हत्या - AajTak (AajTak, Fri, 01 Jan 2027)\n- हरियाणा के राज्यपाल असीम कुमार घोष को तत्काल पद से हटाया, पंजाब के राज्यपाल गुलाब चंद कटारिया को मिली अतिरि - India TV Hindi (India TV Hindi, Thu, 31 Dec 2026)\n- चीन ने फिर अरुणाचल प्रदेश को अपना इलाका बताया: कहा- यह हमारा 'जंगनान', सीमा समझौतों का पालन करें, भारत ने द... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- मेरठ: हैदराबाद में मिली लड़कियों को गायब करने के आरोपी बदर अख्तर की लाश, प्रेमजाल में फंसाकर करता था शादी - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)\n- यूपी में राशन कार्ड है तो आज से मिलेगा 5 लाख तक मुफ्त इलाज, जानें आयुष्मान कार्ड बनवाने के लिए कहां और कैसे करें आवेदन - NDTV India (NDTV India, Fri, 01 Jan 2027)\n- बिहार: 35% महिला आरक्षण के नियम में बदलाव, विपक्ष के साथ-साथ जेडीयू भी नाराज - Jansatta (Jansatta, Fri, 01 Jan 2027)\n- स्कूल से लौटा मासूम, घर में पसरा था सन्नाटा...मां को तलाशते हुए बाथरूम पहुंचा तो पैरों तले खिसकी जमीन - AajTak (AajTak, Thu, 31 Dec 2026)\n- गुरुग्राम के पति-पत्नी की हिमाचल में मौत: बर्फ पर बेकाबू हुई स्कॉर्पियो, खाई में समाई कार; साढू निकला खुशनसीब - Amar Ujala (Amar Ujala, Wed, 30 Dec 2026)\n- Union Budget 2027: ₹4 लाख से ₹5 लाख हो टैक्स छूट, होम लोन पर मिले ₹4 लाख की कटौती; बजट से 5 बड़ी उम्मीदें - Livemint (Livemint, Fri, 01 Jan 2027)\n- क्या दुनिया तबाही की ओर बढ़ रही है, विशेषज्ञों की राय में इतना अंतर क्यों? - BBC (BBC, Sat, 02 Jan 2027)\n- पंजाब में अब पेपर लीक और नकल मामलों का होगा फास्ट ट्रैक ट्रायल - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- 2026 की निराशा पीछे छोड़ 2027 में सरकारी नौकरी का संकल्प, मंदिरों में युवाओं ने मांगी पेपर लीक से मुक्ति - ETV Bharat (ETV Bharat, Fri, 01 Jan 2027)\n- ट्रैफिक नियम तोड़ना पड़ेगा और महंगा: बार-बार चालान कटने पर बढ़ेगा मोटर बीमा प्रीमियम, क्या है नया प्रस्ताव? - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- पेपर लीक और आरक्षण के मुद्दे पर कांग्रेस का योगी सरकार पर हमला, TGT-PGT परीक्षा दोबारा कराने की उठाई मांग - Jagran (Jagran, Thu, 31 Dec 2026)\n- NEET पेपर लीक के बाद NTA में बड़े सुधार! पेपरलेस प्रश्न बैंक सहित हुए ये बड़े बदलाव - Navodaya Times (Navodaya Times, Fri, 01 Jan 2027)\n- फर्जी चालान से 4 लाख की ठगी, पटना में साइबर फ्रॉड - Prabhat Khabar (Prabhat Khabar, Fri, 01 Jan 2027)\n- महंगाई ने रुलाया, पेपर लीक ने युवाओं को सड़क पर उतारा!..खड़गे ने खोली मोदी सरकार की पोल! - हिंदी सामना (हिंदी सामना, Thu, 31 Dec 2026)\n- यूपी में भर्ती परीक्षाओं पर कांग्रेस का हल्लाबोल, योगी सरकार को घेरा; श्वेत पत्र जारी करने की मांग - Navbharat Live (Navbharat Live, Thu, 31 Dec 2026)\n- Year Ender 2026: NEET समेत 5 बड़ी सरकारी परीक्षाएं विवादों में, कहीं पेपर लीक तो कहीं परीक्षा रद्द होने से लाखों छात्रों पर पड़ा असर | Paper Leak 2026 NEET UG Paper Leak Maharashtra TET JPSC Exam Controver - bhaskarhindi.com (bhaskarhindi.com, Thu, 31 Dec 2026)\n- UPI ठगी के ₹10 हजार पीड़ित को लौटाए: श्रावस्ती साइबर सेल ने MRM पोर्टल से रकम वापस कराई - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- Charkhi Dadri News: सरकारी नौकरी लगवाने के नाम पर लाखों की ठगी करने वाले दो उद्घोषित आरोपी गिरफ्तार - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- नौकरी के नाम पर 7.50-लाख की ठगी का केस दर्ज: पीड़ित की शिकायत पर मुकदमा दर्ज किया; पीड़ित ने जांच में देरी ... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- UPI अलर्ट SMS से 25,000 मुआवजे तक... आज से बदल गए बैंकिंग के ये 7 बड़े नियम - Jagran (Jagran, Fri, 01 Jan 2027)\n- Kushinagar News: एम्स में नौकरी दिलाने के नाम पर 19.20 लाख ठगे, रिपोर्ट - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- मछिया में पूर्व विधायक ने सरकार पर साधा निशाना: बोले- किसान आलू का उचित दाम न मिलने से परेशान, युवाओं के पे... - Dainik Bhaskar (Dainik Bhaskar, Fri, 01 Jan 2027)\n- ट्रैफिक नियम: लापरवाही की तो महंगा पड़ेगा वाहन बीमा, बार-बार चालान कटने पर देना होगा 2% तक अधिक प्रीमियम - Amar Ujala (Amar Ujala, Fri, 01 Jan 2027)\n- शिक्षा विभाग में नौकरी दिलाने के नाम पर ठगी: मंत्रालय में पहचान का झांसा देकर युवकों से लिए पैसे, पांच साल ... - Dainik Bhaskar (Dainik Bhaskar, Sat, 02 Jan 2027)\n- पीएम मोदी की गिनाई उपलब्धियों पर कांग्रेस का पलटवार: खरगे ने बताईं 2026 की नाकामियां; महंगाई-पेपर लीक पर घेरा - Amar Ujala (Amar Ujala, Thu, 31 Dec 2026)",
+ "date": "2027-01-03"
+}
