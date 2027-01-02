@@ -1,0 +1,15 @@
+name: Split-screen sample (never posts)
+on:
+  push:
+    branches: ["claude/project-thread-tafvnm"]
+    paths: ["sample/request.json"]
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          G: ${{ secrets.GEMINI_API_KEY }}
+          A: ${{ secrets.CF_ACCOUNT_ID }}
+          T: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          for v in G A T; do [ -n "${!v}" ] && echo "$v is set" || echo "$v is MISSING"; done
