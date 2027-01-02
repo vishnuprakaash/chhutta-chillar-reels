@@ -356,7 +356,9 @@ Return exactly {len(scenes)} lines, the caption and the cover text. Change as li
         reel["fact_check"] = ["Fact check skipped: it returned the wrong number of lines."]
         return reel
     for s, c in zip(scenes, fc.lines):
-        s["line_hi"], s["line_en"], s["on_screen_text"] = c.line_hi, c.line_en, c.on_screen_text
+        # the checker sometimes copies the "[Bablu]" label back; it must never be spoken or captioned
+        s["line_hi"], s["line_en"] = (re.sub(r"^\s*(\d+\.\s*)?\[\w+\]\s*", "", x) for x in (c.line_hi, c.line_en))
+        s["on_screen_text"] = c.on_screen_text
     if fc.caption_hi.strip():
         reel["caption_hi"], reel["caption_en"] = fc.caption_hi, fc.caption_en
     reel["pass_on_line"] = fc.pass_on_line.strip()
