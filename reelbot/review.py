@@ -18,7 +18,7 @@ def body(script_path, video_url):
 **Cover image:** {video_url.replace("reel.mp4", "cover.jpg")}
 
 **Cover:** {(r.get('cover') or {}).get('headline', '')} / {(r.get('cover') or {}).get('sticker', '')} / {(r.get('cover') or {}).get('punch_line', '')}
-**Shareability:** emotion {r.get('emotion', '-')}; takeaway: {r.get('takeaway', '-')}; curiosity: {r.get('curiosity_fact', '-')}; helps: {(r.get('story_plan') or {}).get('helps_whom') or '-'}; pass-it-on line: {r.get('pass_on_line') or '-'}; ends on: {r.get('conversation_line', '-')}; opening glimpse: {r.get('glimpse_line') or '-'}
+**Shareability:** emotion {r.get('emotion', '-')}; takeaway: {r.get('takeaway', '-')}; curiosity: {r.get('curiosity_fact', '-')}; helps: {(r.get('story_plan') or {}).get('helps_whom') or '-'}; pass-it-on line: {r.get('pass_on_line') or '-'}; ends on: {r.get('conversation_line', '-')}; opening glimpse: {_c(r.get('glimpse_line') or '-')}
 **Look:** {r.get('layout_note') or {'pictures': 'split screen, cartoon pictures on top', 'footage': 'split screen, supplied footage on top'}.get(r.get('layout'), 'full screen')}
 **Topic:** {r['topic']} ({r['pillar']})
 **Why today:** {r['why_today']}
