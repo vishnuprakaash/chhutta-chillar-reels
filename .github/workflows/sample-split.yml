@@ -31,4 +31,4 @@ jobs:
         run: |
           git config user.name "chhutta-chillar-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf sample/out/build sample/out/take_*.wav sample/out/cover_bg.png
-          git add sample/out assets/characters && git commit -qm "Sample result" && git push -q || true
+          git add -f sample/out assets/characters && git commit -qm "Sample result" && git push -q || true
